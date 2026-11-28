@@ -531,3 +531,5 @@ export const SCRAMBLE_DATA = [
     decoy: '  delete ptr.get();',
   },
 ];
+import { SCRAMBLE_DATA_EXT } from './scrambleDataExt.js';
+SCRAMBLE_DATA.push(...SCRAMBLE_DATA_EXT);

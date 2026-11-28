@@ -820,3 +820,5 @@ export const BUGS_DATA = [
     explanation: '`m[k]` default-inserts key `k` with value 0 if missing, mutating the map and returning false even for valid 0 values. Use `m.contains(k)` or `m.find(k) != m.end()`.',
   },
 ];
+import { BUGS_DATA_EXT } from './bugsDataExt.js';
+BUGS_DATA.push(...BUGS_DATA_EXT);

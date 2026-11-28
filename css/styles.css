@@ -1407,3 +1407,355 @@ button:focus-visible, a:focus-visible {
     animation-duration: 0.01ms !important;
   }
 }
+
+
+/* ==========================================================================
+   60 FPS GPU-COMPOSITED ANIMATIONS & FULL-STACK GAME COMPONENTS
+   ========================================================================== */
+.ambient-orbs {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.orb {
+  position: absolute;
+  border-radius: 50%;
+  filter: blur(72px);
+  opacity: 0.14;
+  will-change: transform;
+}
+
+.orb-a {
+  width: 420px;
+  height: 420px;
+  top: -140px;
+  left: -80px;
+  background: radial-gradient(circle, var(--accent) 0%, transparent 70%);
+  animation: orbDriftA 18s ease-in-out infinite alternate;
+}
+
+.orb-b {
+  width: 380px;
+  height: 380px;
+  bottom: -140px;
+  right: -90px;
+  background: radial-gradient(circle, #38bdf8 0%, transparent 72%);
+  animation: orbDriftB 22s ease-in-out infinite alternate;
+}
+
+[data-theme="light"] .orb { opacity: 0.1; }
+
+@keyframes orbDriftA {
+  0% { transform: translate3d(0, 0, 0) scale(1); }
+  100% { transform: translate3d(70px, 45px, 0) scale(1.12); }
+}
+
+@keyframes orbDriftB {
+  0% { transform: translate3d(0, 0, 0) scale(1); }
+  100% { transform: translate3d(-65px, -50px, 0) scale(1.09); }
+}
+
+.fx-canvas {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 90;
+  pointer-events: none;
+}
+
+.float-points {
+  position: fixed;
+  z-index: 92;
+  pointer-events: none;
+  font-family: 'Space Grotesk', sans-serif;
+  font-weight: 700;
+  font-size: 0.95rem;
+  color: var(--accent);
+  text-shadow: 0 2px 10px rgba(0, 0, 0, 0.45);
+  transform: translate3d(-50%, 0, 0);
+  animation: floatUpFade 760ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  will-change: transform, opacity;
+}
+
+@keyframes floatUpFade {
+  0% { opacity: 0; transform: translate3d(-50%, 6px, 0) scale(0.86); }
+  20% { opacity: 1; transform: translate3d(-50%, -8px, 0) scale(1.06); }
+  100% { opacity: 0; transform: translate3d(-50%, -44px, 0) scale(0.96); }
+}
+
+.view-enter {
+  animation: viewEnter 260ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes viewEnter {
+  from { opacity: 0; transform: translate3d(0, 10px, 0); }
+  to { opacity: 1; transform: translate3d(0, 0, 0); }
+}
+
+.card-stagger {
+  animation: cardRise 340ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation-delay: calc(var(--stagger, 0) * 34ms);
+}
+
+@keyframes cardRise {
+  from { opacity: 0; transform: translate3d(0, 14px, 0) scale(0.985); }
+  to { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
+}
+
+.anim-enter {
+  animation: roundPop 240ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes roundPop {
+  from { opacity: 0; transform: translate3d(0, 8px, 0); }
+  to { opacity: 1; transform: translate3d(0, 0, 0); }
+}
+
+.anim-shake {
+  animation: microShake 300ms cubic-bezier(0.36, 0.07, 0.19, 0.97) both;
+}
+
+@keyframes microShake {
+  15%, 85% { transform: translate3d(-3px, 0, 0); }
+  30%, 70% { transform: translate3d(4px, 0, 0); }
+  50% { transform: translate3d(-5px, 0, 0); }
+}
+
+.choice-btn.is-correct {
+  animation: choicePop 260ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@keyframes choicePop {
+  0% { transform: scale(1); }
+  45% { transform: scale(1.022); }
+  100% { transform: scale(1); }
+}
+
+.hud-readout.streak-hot {
+  border-color: color-mix(in srgb, var(--accent) 55%, transparent);
+  animation: streakPulse 1.8s ease-in-out infinite;
+}
+
+@keyframes streakPulse {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(245, 158, 11, 0); }
+  50% { box-shadow: 0 0 0 4px rgba(245, 158, 11, 0.16); }
+}
+
+/* Tactile card subtle sheen on hover */
+.game-card {
+  position: relative;
+  overflow: hidden;
+}
+
+.game-card::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(115deg, transparent 35%, rgba(255, 255, 255, 0.05) 50%, transparent 65%);
+  transform: translate3d(-110%, 0, 0);
+  transition: transform 520ms cubic-bezier(0.22, 1, 0.36, 1);
+  pointer-events: none;
+}
+
+.game-card:hover::after {
+  transform: translate3d(110%, 0, 0);
+}
+
+.game-card:hover .game-icon {
+  transform: scale(1.08);
+  border-color: color-mix(in srgb, var(--accent) 45%, transparent);
+}
+
+.game-icon {
+  transition: transform 180ms cubic-bezier(0.22, 1, 0.36, 1), border-color 180ms ease;
+}
+
+/* Setup strip grouped Frontend / Backend layout */
+.setup-strip {
+  flex-direction: column;
+  gap: 14px;
+}
+
+.setup-top-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 14px 20px;
+}
+
+.lang-sections {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px 20px;
+  padding-top: 12px;
+  border-top: 1px solid var(--border);
+}
+
+.preset-btn.active {
+  background: var(--accent-soft);
+  color: var(--accent);
+  border-color: color-mix(in srgb, var(--accent) 45%, transparent);
+}
+
+.lang-group-head {
+  font-size: 0.72rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--ink-subtle);
+  margin-top: 6px;
+}
+
+/* Hub category filter tabs */
+.cat-filter-row {
+  display: flex;
+  gap: 7px;
+  margin-bottom: 14px;
+  overflow-x: auto;
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
+}
+.cat-filter-row::-webkit-scrollbar { display: none; }
+
+.cat-tab {
+  flex-shrink: 0;
+  min-height: 36px;
+  padding: 0 14px;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--ink-muted);
+  font-size: 0.83rem;
+  font-weight: 600;
+  transition: background-color 150ms ease, color 150ms ease, transform 110ms ease;
+}
+
+.cat-tab:hover { color: var(--ink); background: var(--surface-2); }
+.cat-tab:active { transform: scale(0.97); }
+.cat-tab.active {
+  background: var(--accent);
+  color: var(--accent-ink);
+  border-color: var(--accent);
+}
+
+/* API Wire Inspector & Incident Telemetry */
+.wire-stage {
+  padding: 18px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.wire-badge {
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.07em;
+  color: var(--accent);
+}
+
+.wire-code {
+  font-size: clamp(0.88rem, 2.4vw, 1.02rem);
+  color: var(--ink);
+  line-height: 1.55;
+  word-break: break-word;
+}
+
+.scenario-text {
+  margin: 0;
+  font-size: clamp(0.94rem, 2.4vw, 1.04rem);
+  line-height: 1.58;
+  color: var(--ink);
+}
+
+.choices-grid.single-col {
+  grid-template-columns: 1fr;
+}
+
+/* CSS Layout Lab Live Preview Box */
+.css-stage-wrap {
+  padding: 16px;
+}
+
+.css-live-box {
+  width: 100%;
+  min-height: 136px;
+  padding: 12px;
+  border-radius: var(--radius-sm);
+  background: var(--surface-2);
+  border: 1px dashed var(--border-strong);
+  overflow: hidden;
+}
+
+.css-demo-item {
+  padding: 9px 14px;
+  border-radius: 7px;
+  background: var(--surface-3);
+  border: 1px solid var(--border-strong);
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: var(--ink);
+  display: grid;
+  place-items: center;
+  text-align: center;
+}
+
+.css-demo-item:first-child {
+  background: var(--accent-soft);
+  border-color: color-mix(in srgb, var(--accent) 45%, transparent);
+  color: var(--accent);
+}
+
+/* Regex Lab */
+.regex-banner {
+  padding: 20px 16px;
+  font-size: clamp(0.96rem, 2.8vw, 1.24rem);
+  font-weight: 600;
+  color: var(--ink);
+  overflow-x: auto;
+  white-space: nowrap;
+  -webkit-overflow-scrolling: touch;
+}
+
+.rx-slash { color: var(--ink-subtle); }
+.rx-flags { color: var(--accent); font-weight: 700; }
+
+.regex-sample.is-selected {
+  background: var(--accent-soft);
+  border-color: var(--accent);
+}
+.regex-sample.is-selected .choice-key {
+  background: var(--accent);
+  color: var(--accent-ink);
+  border-color: var(--accent);
+}
+.regex-sample.is-missed {
+  background: var(--accent-soft);
+  border-color: var(--accent);
+  border-style: dashed;
+}
+
+/* Drawer entrance */
+.drawer-backdrop:not(.hidden) .drawer-panel {
+  animation: drawerIn 220ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes drawerIn {
+  from { opacity: 0; transform: translate3d(0, 16px, 0) scale(0.97); }
+  to { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
+}
+
+@media (max-width: 720px) {
+  .lang-sections { grid-template-columns: 1fr; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .orb, .view-enter, .card-stagger, .anim-enter, .anim-shake, .hud-readout.streak-hot {
+    animation: none !important;
+  }
+}

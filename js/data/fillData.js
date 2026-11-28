@@ -555,3 +555,5 @@ export const FILL_DATA = [
     explanation: 'std::forward<T> performs perfect forwarding, keeping lvalues as lvalues and rvalues as rvalues.',
   },
 ];
+import { FILL_DATA_EXT } from './fillDataExt.js';
+FILL_DATA.push(...FILL_DATA_EXT);

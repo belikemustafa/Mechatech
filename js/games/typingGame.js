@@ -3,6 +3,7 @@ import { LANGUAGE_MAP } from '../data/languages.js';
 import { tokenizeCode, escapeHtml } from '../highlight.js';
 import { filterPool, pickNextItem } from '../utils.js';
 import { sound } from '../sound.js';
+import { fx } from '../fx.js';
 
 const SENTINEL = '\u200B';
 const SYMBOL_KEYS = ['{', '}', '(', ')', '[', ']', ';', ':', '=', '=>', '!=', '"', "'", 'Tab'];
@@ -632,6 +633,7 @@ export class TypingGame {
     }
 
     sound.success();
+    fx.celebrate();
 
     const isPb = this.app.recordTypingBest(netWpm);
     const points = Math.round(netWpm * (acc / 100) * 3);

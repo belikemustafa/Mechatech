@@ -393,3 +393,5 @@ export const TYPING_SNIPPETS = [
     code: `constexpr uint32_t fnv1a(std::string_view s) noexcept {\n  uint32_t h = 2166136261u;\n  for (unsigned char c : s) {\n    h ^= c;\n    h *= 16777619u;\n  }\n  return h;\n}`,
   },
 ];
+import { TYPING_SNIPPETS_EXT } from './typingDataExt.js';
+TYPING_SNIPPETS.push(...TYPING_SNIPPETS_EXT);

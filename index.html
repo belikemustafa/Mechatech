@@ -4,14 +4,22 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta name="theme-color" content="#0c0e11" />
-  <meta name="description" content="MechaTech — Fast 60 FPS software engineering mini-games, multi-language debugging challenges, and timed code typing WPM studio." />
-  <title>MechaTech — Software Engineering Arcade &amp; Code Typing Studio</title>
+  <meta name="description" content="MechaTech — 10 animated 60 FPS frontend & backend software engineering mini-games across 12 languages plus a timed WPM code typing studio." />
+  <title>MechaTech — Full-Stack Engineering Arcade &amp; Code Typing Studio</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="css/styles.css" />
 </head>
 <body>
+  <!-- Subtle GPU-composited ambient motion backdrop -->
+  <div class="ambient-orbs" aria-hidden="true">
+    <span class="orb orb-a"></span>
+    <span class="orb orb-b"></span>
+  </div>
+  <!-- 60 FPS pooled spark burst canvas -->
+  <canvas id="fx-canvas" class="fx-canvas" aria-hidden="true"></canvas>
+
   <header class="topbar">
     <div class="topbar-inner">
       <a id="brand-home" class="brand" href="#home" aria-label="MechaTech Home">
@@ -31,7 +39,7 @@
             <polyline points="16 18 22 12 16 6" />
             <polyline points="8 6 2 12 8 18" />
           </svg>
-          <span id="lang-summary-text">All 6 Langs</span>
+          <span id="lang-summary-text">All 12 Langs</span>
         </button>
 
         <div class="hud-readout" title="Session Score & Streak">
@@ -48,12 +56,12 @@
 
   <main class="shell">
     <!-- HOME HUB VIEW -->
-    <section id="hub-view" class="hub-view">
+    <section id="hub-view" class="hub-view view-enter">
       <div class="hero">
         <div class="hero-copy">
-          <h1>Sharpen your engineering instincts.</h1>
+          <h1>Sharpen your full-stack instincts.</h1>
           <p class="hero-lead">
-            Six fast, distraction-free mini-games for developers — timed code typing with WPM &amp; mistake tracking, bug hunts, runtime tracing, Big-O analysis, and syntax puzzles.
+            Ten fast, animated mini-games spanning frontend &amp; backend engineering — timed code typing with WPM &amp; mistake tracking, live CSS layouts, API reflex, regex matching, system design triage, and bug hunts across 12 languages.
           </p>
           <div class="hero-actions">
             <button id="cta-start-typing" class="btn btn-primary" type="button">Launch Code Type Sprint</button>
@@ -62,18 +70,32 @@
         </div>
 
         <div class="setup-strip">
-          <div class="setup-group">
-            <span class="setup-label">Difficulty</span>
-            <div id="hub-diff-bar" class="diff-segment" role="group" aria-label="Select difficulty"></div>
+          <div class="setup-top-row">
+            <div class="setup-group">
+              <span class="setup-label">Difficulty</span>
+              <div id="hub-diff-bar" class="diff-segment" role="group" aria-label="Select difficulty"></div>
+            </div>
+            <div class="setup-group">
+              <span class="setup-label">Quick Stacks</span>
+              <div id="hub-preset-bar" class="preset-row" role="group" aria-label="Language stack presets"></div>
+            </div>
           </div>
-          <div class="setup-group lang-group">
-            <span class="setup-label">Active Languages (toggle one or multiple)</span>
-            <div id="hub-lang-bar" class="lang-bar" role="group" aria-label="Toggle programming languages"></div>
+
+          <div class="lang-sections">
+            <div class="setup-group">
+              <span class="setup-label">Frontend Languages</span>
+              <div id="hub-lang-front" class="lang-bar" role="group" aria-label="Toggle frontend languages"></div>
+            </div>
+            <div class="setup-group">
+              <span class="setup-label">Backend &amp; Systems Languages</span>
+              <div id="hub-lang-back" class="lang-bar" role="group" aria-label="Toggle backend languages"></div>
+            </div>
           </div>
         </div>
       </div>
 
       <section aria-label="Mini-Games">
+        <div id="hub-cat-bar" class="cat-filter-row" role="tablist" aria-label="Filter games by track"></div>
         <div id="hub-games-grid" class="games-grid"></div>
       </section>
     </section>
@@ -98,7 +120,7 @@
   </main>
 
   <footer class="site-footer">
-    <span>MechaTech • 6 Languages • Easy / Medium / Hard • 60 FPS Native Engine</span>
+    <span>MechaTech • 10 Mini-Games • 12 Frontend &amp; Backend Languages • 60 FPS Native Engine</span>
   </footer>
 
   <!-- MULTI-LANGUAGE SELECTOR DRAWER -->
@@ -107,7 +129,7 @@
       <div class="drawer-head">
         <div>
           <h2 id="lang-drawer-title" class="drawer-title">Programming Languages</h2>
-          <p id="lang-drawer-note" class="drawer-note">Select one or combine multiple languages.</p>
+          <p id="lang-drawer-note" class="drawer-note">Select one or combine multiple frontend &amp; backend languages.</p>
         </div>
         <button id="lang-drawer-close" class="icon-btn" type="button" aria-label="Close language picker">✕</button>
       </div>

@@ -555,3 +555,5 @@ export const BIGO_DATA = [
     explanation: 'Each edge relaxation can push to the binary heap (O(log V)), giving O((V + E) log V) total.',
   },
 ];
+import { BIGO_DATA_EXT } from './bigODataExt.js';
+BIGO_DATA.push(...BIGO_DATA_EXT);

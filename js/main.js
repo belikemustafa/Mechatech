@@ -5,16 +5,29 @@ import { OutputGame } from './games/outputGame.js';
 import { BigOGame } from './games/bigOGame.js';
 import { ScrambleGame } from './games/scrambleGame.js';
 import { FillGame } from './games/fillGame.js';
+import { HttpGame } from './games/httpGame.js';
+import { CssLabGame } from './games/cssLabGame.js';
+import { RegexGame } from './games/regexGame.js';
+import { SysDesignGame } from './games/sysDesignGame.js';
 import { sound } from './sound.js';
+import { fx } from './fx.js';
 
-const STORAGE_KEY = 'mechatech_state_v1';
+const STORAGE_KEY = 'mechatech_state_v2';
+
+const GAME_CATEGORIES = [
+  { id: 'all', label: 'All 10 Games' },
+  { id: 'frontend', label: 'Frontend' },
+  { id: 'backend', label: 'Backend' },
+  { id: 'core', label: 'Core & Typing' },
+];
 
 const GAME_CATALOG = [
   {
     id: 'typing',
     name: 'Code Type Sprint',
-    tagline: 'Timed code typing with live WPM, accuracy, mistakes & pace chart.',
+    tagline: 'Timed code typing across 12 languages with live WPM, accuracy, mistakes & pace chart.',
     badge: 'WPM + TIMER',
+    track: ['core', 'frontend', 'backend'],
     metricUnit: 'WPM',
     icon: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="5" width="20" height="14" rx="2.5"/><path d="M6 9h.01M10 9h.01M14 9h.01M18 9h.01M6 13h.01M10 13h.01M14 13h.01M18 13h.01M8 16h8"/></svg>`,
     ctor: TypingGame,
@@ -22,26 +35,69 @@ const GAME_CATALOG = [
   {
     id: 'bugs',
     name: 'Bug Hunter',
-    tagline: 'Inspect real production snippets and tap the exact broken line.',
+    tagline: 'Inspect real frontend & backend code snippets and tap the exact broken line.',
     badge: 'DEBUGGING',
+    track: ['core', 'frontend', 'backend'],
     metricUnit: 'SOLVED',
     icon: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8 2l1.88 1.88M14.12 3.88L16 2M9 7.13v-1a3 3 0 1 1 6 0v1"/><path d="M12 20c-3.3 0-6-2.7-6-6v-3a4 4 0 0 1 4-4h4a4 4 0 0 1 4 4v3c0 3.3-2.7 6-6 6Z"/><path d="M12 20v-9M6.53 9C4.6 8.8 3 7.1 3 5M6 13H2M3 21c0-2.1 1.7-3.9 3.8-4M20.97 5c0 2.1-1.6 3.8-3.5 4M22 13h-4M17.2 17c2.1.1 3.8 1.9 3.8 4"/></svg>`,
     ctor: BugGame,
   },
   {
+    id: 'csslab',
+    name: 'CSS Layout Lab',
+    tagline: 'Visual frontend arena — match Flexbox, Grid, Subgrid & cascade rules to live previews.',
+    badge: 'FRONTEND',
+    track: ['frontend'],
+    metricUnit: 'MATCHED',
+    icon: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><line x1="3" y1="9" x2="21" y2="9"/><line x1="9" y1="21" x2="9" y2="9"/></svg>`,
+    ctor: CssLabGame,
+  },
+  {
+    id: 'http',
+    name: 'API & HTTP Reflex',
+    tagline: 'Backend wire mastery — status codes, REST idempotency, caching, CORS & auth.',
+    badge: 'BACKEND',
+    track: ['backend'],
+    metricUnit: 'ROUTED',
+    icon: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg>`,
+    ctor: HttpGame,
+  },
+  {
     id: 'output',
     name: 'Trace Output',
-    tagline: 'Mentally execute tricky code snippets and predict exact runtime output.',
+    tagline: 'Mentally execute tricky code snippets and predict the exact runtime result.',
     badge: 'RUNTIME',
+    track: ['core', 'frontend', 'backend'],
     metricUnit: 'TRACED',
     icon: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="4 17 10 11 4 5"/><line x1="12" y1="19" x2="20" y2="19"/></svg>`,
     ctor: OutputGame,
   },
   {
+    id: 'regex',
+    name: 'Regex Lab',
+    tagline: 'Toggle every test string matching real-world validation, boundary & lookahead patterns.',
+    badge: 'FULL-STACK',
+    track: ['core', 'frontend', 'backend'],
+    metricUnit: 'MATCHED',
+    icon: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="17" r="2.5"/><path d="M16 4v10M11.67 6.5l8.66 5M20.33 6.5l-8.66 5"/></svg>`,
+    ctor: RegexGame,
+  },
+  {
+    id: 'sysdesign',
+    name: 'System Design Triage',
+    tagline: 'On-call incident diagnosis — N+1 queries, cache stampedes, queues & Core Web Vitals.',
+    badge: 'ARCHITECTURE',
+    track: ['backend', 'frontend'],
+    metricUnit: 'RESOLVED',
+    icon: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="20" height="6" rx="1.5"/><rect x="2" y="15" width="20" height="6" rx="1.5"/><line x1="6" y1="6" x2="6.01" y2="6"/><line x1="6" y1="18" x2="6.01" y2="18"/><path d="M12 9v6"/></svg>`,
+    ctor: SysDesignGame,
+  },
+  {
     id: 'bigo',
     name: 'Big-O Radar',
-    tagline: 'Classify time and space complexity across real algorithms and data structures.',
+    tagline: 'Classify time, space, SQL query plan & React rendering complexity under pressure.',
     badge: 'ALGORITHMS',
+    track: ['backend', 'core'],
     metricUnit: 'ANALYZED',
     icon: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="M7 17c3 0 6-2 8-6s3-6 4-7"/></svg>`,
     ctor: BigOGame,
@@ -49,8 +105,9 @@ const GAME_CATALOG = [
   {
     id: 'scramble',
     name: 'Syntax Scramble',
-    tagline: 'Rebuild shuffled functions in execution order — dodge decoys on Hard.',
+    tagline: 'Rebuild shuffled functions in execution order — dodge subtle decoys on Hard.',
     badge: 'LOGIC',
+    track: ['core', 'frontend', 'backend'],
     metricUnit: 'BUILT',
     icon: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></svg>`,
     ctor: ScrambleGame,
@@ -58,8 +115,9 @@ const GAME_CATALOG = [
   {
     id: 'fill',
     name: 'Code Fill Blitz',
-    tagline: 'Complete the missing keyword, operator, or standard library idiom fast.',
+    tagline: 'Complete the missing keyword, operator, or standard library idiom across 12 languages.',
     badge: 'IDIOMS',
+    track: ['core', 'frontend', 'backend'],
     metricUnit: 'MATCHED',
     icon: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>`,
     ctor: FillGame,
@@ -69,6 +127,7 @@ const GAME_CATALOG = [
 class MechaTechApp {
   constructor() {
     this.state = this.loadState();
+    this.hubCategory = 'all';
     this.activeGameId = null;
     this.activeInstance = null;
     this.displayedScore = this.state.score;
@@ -76,11 +135,13 @@ class MechaTechApp {
 
     this.applyTheme();
     sound.setEnabled(this.state.soundEnabled);
+    fx.init();
 
     this.cacheDom();
     this.bindEvents();
     this.renderLanguageUI();
     this.renderDifficultyUI();
+    this.renderCategoryTabs();
     this.renderHubCards();
     this.renderHud();
   }
@@ -92,7 +153,10 @@ class MechaTechApp {
       score: 0,
       streak: 0,
       bestWpm: { easy: 0, medium: 0, hard: 0 },
-      bests: { bugs: 0, output: 0, bigo: 0, scramble: 0, fill: 0 },
+      bests: {
+        bugs: 0, output: 0, bigo: 0, scramble: 0, fill: 0,
+        http: 0, csslab: 0, regex: 0, sysdesign: 0,
+      },
       soundEnabled: true,
       theme: 'dark',
     };
@@ -141,14 +205,18 @@ class MechaTechApp {
       brandBtn: document.getElementById('brand-home'),
       langModalBtn: document.getElementById('lang-modal-trigger'),
       langSummary: document.getElementById('lang-summary-text'),
+      hudReadout: document.querySelector('.hud-readout'),
       hudScore: document.getElementById('hud-score'),
       hudStreak: document.getElementById('hud-streak'),
       soundBtn: document.getElementById('sound-toggle'),
       themeBtn: document.getElementById('theme-toggle'),
 
       hubView: document.getElementById('hub-view'),
-      hubLangBar: document.getElementById('hub-lang-bar'),
+      hubLangFront: document.getElementById('hub-lang-front'),
+      hubLangBack: document.getElementById('hub-lang-back'),
+      hubPresetBar: document.getElementById('hub-preset-bar'),
       hubDiffBar: document.getElementById('hub-diff-bar'),
+      hubCatBar: document.getElementById('hub-cat-bar'),
       hubGrid: document.getElementById('hub-games-grid'),
       ctaTyping: document.getElementById('cta-start-typing'),
       ctaRandom: document.getElementById('cta-quick-play'),
@@ -200,7 +268,6 @@ class MechaTechApp {
       sound.keyClick(60);
     });
 
-    // Language drawer open/close
     this.els.langModalBtn.addEventListener('click', () => this.toggleLangDrawer(true));
     this.els.langDrawerClose.addEventListener('click', () => this.toggleLangDrawer(false));
     this.els.langDrawerBackdrop.addEventListener('click', (e) => {
@@ -287,52 +354,75 @@ class MechaTechApp {
   renderLanguageUI() {
     const active = Array.from(this.state.languages);
     if (active.length === LANGUAGES.length) {
-      this.els.langSummary.textContent = 'All 6 Langs';
+      this.els.langSummary.textContent = 'All 12 Langs';
     } else if (active.length <= 2) {
       this.els.langSummary.textContent = active.map((id) => LANGUAGE_MAP[id].short).join(' + ');
     } else {
       this.els.langSummary.textContent = `${active.length} Langs`;
     }
 
-    // Inline quick language bar on Hub
-    this.els.hubLangBar.innerHTML = LANGUAGES.map((l) => {
-      const on = this.state.languages.has(l.id);
-      return `
-        <button class="lang-chip ${on ? 'active' : ''}" type="button" data-lang="${l.id}" aria-pressed="${on}">
-          <span class="lang-dot" style="background:${l.color}"></span>
-          <span>${l.name}</span>
-        </button>`;
-    }).join('');
+    const frontLangs = LANGUAGES.filter((l) => l.category === 'frontend');
+    const backLangs = LANGUAGES.filter((l) => l.category === 'backend');
 
-    this.els.hubLangBar.querySelectorAll('.lang-chip').forEach((btn) => {
-      btn.addEventListener('click', () => this.toggleLanguage(btn.dataset.lang));
-    });
-
-    // Presets inside Drawer
-    this.els.langPresetRow.innerHTML = LANGUAGE_PRESETS.map(
-      (p) => `<button class="btn btn-ghost btn-xs preset-btn" type="button" data-preset="${p.id}">${p.label}</button>`
-    ).join('');
-    this.els.langPresetRow.querySelectorAll('.preset-btn').forEach((btn) => {
-      btn.addEventListener('click', () => {
-        const p = LANGUAGE_PRESETS.find((x) => x.id === btn.dataset.preset);
-        if (p) this.applyPreset(p.langs);
+    const renderChips = (el, list) => {
+      el.innerHTML = list
+        .map((l) => {
+          const on = this.state.languages.has(l.id);
+          return `
+            <button class="lang-chip ${on ? 'active' : ''}" type="button" data-lang="${l.id}" aria-pressed="${on}">
+              <span class="lang-dot" style="background:${l.color}"></span>
+              <span>${l.name}</span>
+            </button>`;
+        })
+        .join('');
+      el.querySelectorAll('.lang-chip').forEach((btn) => {
+        btn.addEventListener('click', () => this.toggleLanguage(btn.dataset.lang));
       });
-    });
+    };
 
-    // Multi-select + Solo controls inside Drawer
-    this.els.langCheckboxGrid.innerHTML = LANGUAGES.map((l) => {
-      const on = this.state.languages.has(l.id);
-      return `
-        <div class="lang-row ${on ? 'active' : ''}">
-          <button class="lang-row-toggle" type="button" data-lang="${l.id}" aria-pressed="${on}">
-            <span class="lang-check">${on ? '✓' : ''}</span>
-            <span class="lang-dot" style="background:${l.color}"></span>
-            <span class="lang-row-name">${l.name}</span>
-            <span class="lang-row-ext">${l.ext}</span>
-          </button>
-          <button class="lang-solo-btn" type="button" data-solo="${l.id}" title="Use only ${l.name}">Only</button>
-        </div>`;
-    }).join('');
+    renderChips(this.els.hubLangFront, frontLangs);
+    renderChips(this.els.hubLangBack, backLangs);
+
+    // Quick stack presets on both Hub and Drawer
+    const renderPresets = (container) => {
+      container.innerHTML = LANGUAGE_PRESETS.map((p) => {
+        const isMatch =
+          p.langs.length === this.state.languages.size &&
+          p.langs.every((id) => this.state.languages.has(id));
+        return `<button class="btn btn-ghost btn-xs preset-btn ${isMatch ? 'active' : ''}" type="button" data-preset="${p.id}">${p.label}</button>`;
+      }).join('');
+      container.querySelectorAll('.preset-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const p = LANGUAGE_PRESETS.find((x) => x.id === btn.dataset.preset);
+          if (p) this.applyPreset(p.langs);
+        });
+      });
+    };
+    renderPresets(this.els.hubPresetBar);
+    renderPresets(this.els.langPresetRow);
+
+    // Grouped Frontend / Backend list inside Drawer
+    const buildDrawerGroup = (title, list) => `
+      <div class="lang-group-head">${title}</div>
+      ${list
+        .map((l) => {
+          const on = this.state.languages.has(l.id);
+          return `
+            <div class="lang-row ${on ? 'active' : ''}">
+              <button class="lang-row-toggle" type="button" data-lang="${l.id}" aria-pressed="${on}">
+                <span class="lang-check">${on ? '✓' : ''}</span>
+                <span class="lang-dot" style="background:${l.color}"></span>
+                <span class="lang-row-name">${l.name}</span>
+                <span class="lang-row-ext">${l.ext}</span>
+              </button>
+              <button class="lang-solo-btn" type="button" data-solo="${l.id}" title="Use only ${l.name}">Only</button>
+            </div>`;
+        })
+        .join('')}
+    `;
+
+    this.els.langCheckboxGrid.innerHTML =
+      buildDrawerGroup('Frontend', frontLangs) + buildDrawerGroup('Backend & Systems', backLangs);
 
     this.els.langCheckboxGrid.querySelectorAll('.lang-row-toggle').forEach((btn) => {
       btn.addEventListener('click', () => this.toggleLanguage(btn.dataset.lang));
@@ -344,7 +434,7 @@ class MechaTechApp {
     this.els.langDrawerNote.textContent =
       active.length === 1
         ? `Focused on ${LANGUAGE_MAP[active[0]].name}. Tap others to mix multiple languages.`
-        : `Mixing ${active.length} languages across all 6 games.`;
+        : `Mixing ${active.length} of ${LANGUAGES.length} languages across code games.`;
   }
 
   renderDifficultyUI() {
@@ -363,24 +453,50 @@ class MechaTechApp {
     buildButtons(this.els.wsDiffBar);
   }
 
+  renderCategoryTabs() {
+    this.els.hubCatBar.innerHTML = GAME_CATEGORIES.map(
+      (c) => `
+        <button class="cat-tab ${this.hubCategory === c.id ? 'active' : ''}" type="button" data-cat="${c.id}">
+          ${c.label}
+        </button>`
+    ).join('');
+    this.els.hubCatBar.querySelectorAll('.cat-tab').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        if (this.hubCategory === btn.dataset.cat) return;
+        this.hubCategory = btn.dataset.cat;
+        sound.keyClick(90);
+        this.renderCategoryTabs();
+        this.renderHubCards();
+      });
+    });
+  }
+
   renderHubCards() {
     const diff = this.state.difficulty;
-    this.els.hubGrid.innerHTML = GAME_CATALOG.map((g) => {
-      const bestVal = g.id === 'typing' ? this.state.bestWpm[diff] || 0 : this.state.bests[g.id] || 0;
-      return `
-        <button class="game-card ${g.id === 'typing' ? 'featured' : ''}" type="button" data-game="${g.id}">
-          <div class="game-card-top">
-            <span class="game-icon" aria-hidden="true">${g.icon}</span>
-            <span class="game-badge">${g.badge}</span>
-          </div>
-          <h2 class="game-card-title">${g.name}</h2>
-          <p class="game-card-desc">${g.tagline}</p>
-          <div class="game-card-foot">
-            <span class="best-readout">Best: <strong>${bestVal}</strong> ${g.metricUnit}</span>
-            <span class="play-arrow" aria-hidden="true">Play →</span>
-          </div>
-        </button>`;
-    }).join('');
+    const filtered =
+      this.hubCategory === 'all'
+        ? GAME_CATALOG
+        : GAME_CATALOG.filter((g) => g.track.includes(this.hubCategory));
+
+    this.els.hubGrid.innerHTML = filtered
+      .map((g, idx) => {
+        const bestVal =
+          g.id === 'typing' ? this.state.bestWpm[diff] || 0 : this.state.bests[g.id] || 0;
+        return `
+          <button class="game-card card-stagger ${g.id === 'typing' ? 'featured' : ''}" style="--stagger:${idx}" type="button" data-game="${g.id}">
+            <div class="game-card-top">
+              <span class="game-icon" aria-hidden="true">${g.icon}</span>
+              <span class="game-badge">${g.badge}</span>
+            </div>
+            <h2 class="game-card-title">${g.name}</h2>
+            <p class="game-card-desc">${g.tagline}</p>
+            <div class="game-card-foot">
+              <span class="best-readout">Best: <strong>${bestVal}</strong> ${g.metricUnit}</span>
+              <span class="play-arrow" aria-hidden="true">Play →</span>
+            </div>
+          </button>`;
+      })
+      .join('');
 
     this.els.hubGrid.querySelectorAll('.game-card').forEach((card) => {
       card.addEventListener('click', () => this.openGame(card.dataset.game));
@@ -397,11 +513,16 @@ class MechaTechApp {
     this.els.wsQuickSwitch.querySelectorAll('.qs-tab').forEach((btn) => {
       btn.addEventListener('click', () => this.openGame(btn.dataset.game));
     });
+    const activeTab = this.els.wsQuickSwitch.querySelector('.qs-tab.active');
+    if (activeTab) {
+      activeTab.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
+    }
   }
 
   renderHud() {
     this.els.hudScore.textContent = String(Math.round(this.displayedScore));
     this.els.hudStreak.textContent = String(this.state.streak);
+    this.els.hudReadout.classList.toggle('streak-hot', this.state.streak >= 3);
     this.els.soundBtn.setAttribute('aria-pressed', String(this.state.soundEnabled));
     this.els.soundBtn.title = this.state.soundEnabled ? 'Mute sound' : 'Enable sound';
     this.els.soundBtn.innerHTML = this.state.soundEnabled
@@ -434,19 +555,35 @@ class MechaTechApp {
     this.scoreAnimRaf = requestAnimationFrame(step);
   }
 
-  addScore(points, bumpStreak = true) {
+  addScore(points, bumpStreak = true, anchorEl = null) {
     if (bumpStreak) this.state.streak += 1;
     const streakBonus = Math.min(100, Math.max(0, (this.state.streak - 1) * 10));
-    this.state.score += points + streakBonus;
+    const totalAdded = points + streakBonus;
+    this.state.score += totalAdded;
     this.saveState();
     this.els.hudStreak.textContent = String(this.state.streak);
+    this.els.hudReadout.classList.toggle('streak-hot', this.state.streak >= 3);
     this.animateScoreTo(this.state.score);
+
+    // 60 FPS celebration sparks + floating score popup
+    if (anchorEl && anchorEl.getBoundingClientRect) {
+      const r = anchorEl.getBoundingClientRect();
+      fx.burst(r.left + r.width * 0.5, r.top + r.height * 0.5, { count: 14, speed: 200 });
+    } else {
+      fx.burst(window.innerWidth * 0.5, 180, { count: 14, speed: 210 });
+    }
+    fx.floatPoints(`+${totalAdded}`, anchorEl || this.els.hudReadout);
+    if (this.state.streak > 0 && this.state.streak % 5 === 0) {
+      fx.celebrate();
+      this.showToast(`${this.state.streak}× Streak!`);
+    }
   }
 
   resetStreak() {
     this.state.streak = 0;
     this.saveState();
     this.els.hudStreak.textContent = '0';
+    this.els.hudReadout.classList.remove('streak-hot');
   }
 
   recordTypingBest(wpm) {
@@ -476,6 +613,9 @@ class MechaTechApp {
     this.activeGameId = null;
     this.els.gameView.classList.add('hidden');
     this.els.hubView.classList.remove('hidden');
+    this.els.hubView.classList.remove('view-enter');
+    void this.els.hubView.offsetWidth;
+    this.els.hubView.classList.add('view-enter');
     this.renderHubCards();
     window.scrollTo({ top: 0, behavior: 'instant' });
   }
@@ -492,6 +632,10 @@ class MechaTechApp {
     this.activeGameId = gameId;
     this.els.hubView.classList.add('hidden');
     this.els.gameView.classList.remove('hidden');
+    this.els.gameView.classList.remove('view-enter');
+    void this.els.gameView.offsetWidth;
+    this.els.gameView.classList.add('view-enter');
+
     this.els.gameTitle.textContent = meta.name;
     this.els.gameSub.textContent = meta.tagline;
     this.renderQuickSwitcher();

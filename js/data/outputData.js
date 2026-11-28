@@ -501,3 +501,5 @@ export const OUTPUT_DATA = [
     explanation: 'Accessing `m[5]` on a `std::map` default-inserts key 5 with value 0, increasing `m.size()` to 1!',
   },
 ];
+import { OUTPUT_DATA_EXT } from './outputDataExt.js';
+OUTPUT_DATA.push(...OUTPUT_DATA_EXT);
