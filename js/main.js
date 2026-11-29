@@ -1,4 +1,5 @@
 import { LANGUAGES, LANGUAGE_MAP, LANGUAGE_PRESETS, DIFFICULTIES } from './data/languages.js';
+import { THEMES, THEME_MAP } from './data/themes.js';
 import { TypingGame } from './games/typingGame.js';
 import { BugGame } from './games/bugGame.js';
 import { OutputGame } from './games/outputGame.js';
@@ -9,23 +10,87 @@ import { HttpGame } from './games/httpGame.js';
 import { CssLabGame } from './games/cssLabGame.js';
 import { RegexGame } from './games/regexGame.js';
 import { SysDesignGame } from './games/sysDesignGame.js';
+import { ScenarioGame } from './games/scenarioGame.js';
+import { HACKING_DATA } from './data/hackingData.js';
+import { AI_DATA } from './data/aiData.js';
+import { GK_DATA } from './data/gkData.js';
 import { sound } from './sound.js';
 import { fx } from './fx.js';
 
-const STORAGE_KEY = 'mechatech_state_v2';
+const STORAGE_KEY = 'mechatech_state_v3';
+
+const TIMER_DURATIONS = [
+  { val: 0, label: 'Auto' },
+  { val: 10, label: '10s' },
+  { val: 15, label: '15s' },
+  { val: 20, label: '20s' },
+  { val: 30, label: '30s' },
+  { val: 45, label: '45s' },
+  { val: 60, label: '60s' },
+  { val: 90, label: '90s' },
+];
 
 const GAME_CATEGORIES = [
-  { id: 'all', label: 'All 10 Games' },
+  { id: 'all', label: 'All 13 Games' },
   { id: 'frontend', label: 'Frontend' },
   { id: 'backend', label: 'Backend' },
-  { id: 'core', label: 'Core & Typing' },
+  { id: 'secai', label: 'Hacking & AI' },
+  { id: 'core', label: 'Core & GK' },
 ];
+
+class HackingGame extends ScenarioGame {
+  constructor(app) {
+    super(app, {
+      gameId: 'hacking',
+      data: HACKING_DATA,
+      headerTitle: 'root@target:~$ exploit-defense',
+      badgeLabel: 'SECURITY INTERCEPT',
+      stageClass: 'stage-hack',
+      winLabel: 'Vulnerability neutralized',
+      nextLabel: 'Next Target →',
+      defaultTimes: { easy: 35, medium: 26, hard: 16 },
+      points: { easy: 110, medium: 170, hard: 250 },
+    });
+  }
+}
+
+class AiForgeGame extends ScenarioGame {
+  constructor(app) {
+    super(app, {
+      gameId: 'ai',
+      data: AI_DATA,
+      headerTitle: 'neural-eval :: llm-pipeline',
+      badgeLabel: 'AI / ML TELEMETRY',
+      stageClass: 'stage-ai',
+      winLabel: 'Model insight locked',
+      nextLabel: 'Next AI Challenge →',
+      defaultTimes: { easy: 35, medium: 26, hard: 16 },
+      points: { easy: 110, medium: 170, hard: 250 },
+    });
+  }
+}
+
+class GkGame extends ScenarioGame {
+  constructor(app) {
+    super(app, {
+      gameId: 'gk',
+      data: GK_DATA,
+      headerTitle: 'cs-core :: knowledge-check',
+      badgeLabel: 'CS FUNDAMENTALS',
+      stageClass: 'stage-gk',
+      winLabel: 'Verified knowledge',
+      nextLabel: 'Next Question →',
+      defaultTimes: { easy: 35, medium: 24, hard: 15 },
+      points: { easy: 100, medium: 150, hard: 220 },
+    });
+  }
+}
 
 const GAME_CATALOG = [
   {
     id: 'typing',
     name: 'Code Type Sprint',
-    tagline: 'Timed code typing across 12 languages with live WPM, accuracy, mistakes & pace chart.',
+    tagline: 'Timed code typing across 13 languages with live WPM, accuracy, mistakes & pace chart.',
     badge: 'WPM + TIMER',
     track: ['core', 'frontend', 'backend'],
     metricUnit: 'WPM',
@@ -33,9 +98,39 @@ const GAME_CATALOG = [
     ctor: TypingGame,
   },
   {
+    id: 'hacking',
+    name: 'Cyber Breach',
+    tagline: 'Ethical hacking & AppSec — SQLi, XSS, SSRF, JWT exploits, timing attacks & defenses.',
+    badge: 'HACKING',
+    track: ['secai', 'backend'],
+    metricUnit: 'PATCHED',
+    icon: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="M9.5 12.5L11 14l3.5-4"/></svg>`,
+    ctor: HackingGame,
+  },
+  {
+    id: 'ai',
+    name: 'AI & ML Forge',
+    tagline: 'Transformers, RAG, embeddings, quantization, LoRA, KV cache & prompt security.',
+    badge: 'AI / LLM',
+    track: ['secai', 'backend'],
+    metricUnit: 'TRAINED',
+    icon: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M12 2v4M12 18v4M4.93 4.93l2.83 2.83M16.24 16.24l2.83 2.83M2 12h4M18 12h4M4.93 19.07l2.83-2.83M16.24 7.76l2.83-2.83"/></svg>`,
+    ctor: AiForgeGame,
+  },
+  {
+    id: 'gk',
+    name: 'CS General Knowledge',
+    tagline: 'OS kernels, Linux permissions, TCP/QUIC, Git internals, CPU cache lines & binary.',
+    badge: 'TRIVIA / CS',
+    track: ['core'],
+    metricUnit: 'MASTERED',
+    icon: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>`,
+    ctor: GkGame,
+  },
+  {
     id: 'bugs',
     name: 'Bug Hunter',
-    tagline: 'Inspect real frontend & backend code snippets and tap the exact broken line.',
+    tagline: 'Inspect real frontend, backend & C code snippets and tap the exact broken line.',
     badge: 'DEBUGGING',
     track: ['core', 'frontend', 'backend'],
     metricUnit: 'SOLVED',
@@ -95,7 +190,7 @@ const GAME_CATALOG = [
   {
     id: 'bigo',
     name: 'Big-O Radar',
-    tagline: 'Classify time, space, SQL query plan & React rendering complexity under pressure.',
+    tagline: 'Classify algorithm, SQL query plan, C memory & React rendering complexity.',
     badge: 'ALGORITHMS',
     track: ['backend', 'core'],
     metricUnit: 'ANALYZED',
@@ -115,7 +210,7 @@ const GAME_CATALOG = [
   {
     id: 'fill',
     name: 'Code Fill Blitz',
-    tagline: 'Complete the missing keyword, operator, or standard library idiom across 12 languages.',
+    tagline: 'Complete the missing keyword, operator, or standard library idiom across 13 languages.',
     badge: 'IDIOMS',
     track: ['core', 'frontend', 'backend'],
     metricUnit: 'MATCHED',
@@ -133,14 +228,16 @@ class MechaTechApp {
     this.displayedScore = this.state.score;
     this.scoreAnimRaf = null;
 
+    fx.init();
     this.applyTheme();
     sound.setEnabled(this.state.soundEnabled);
-    fx.init();
 
     this.cacheDom();
     this.bindEvents();
+    this.renderThemeMenu();
     this.renderLanguageUI();
     this.renderDifficultyUI();
+    this.renderTimerControls();
     this.renderCategoryTabs();
     this.renderHubCards();
     this.renderHud();
@@ -150,15 +247,18 @@ class MechaTechApp {
     const fallback = {
       languages: new Set(LANGUAGES.map((l) => l.id)),
       difficulty: 'medium',
+      timerEnabled: true,
+      timerCustomSec: 0, // 0 = Auto (per difficulty)
       score: 0,
       streak: 0,
       bestWpm: { easy: 0, medium: 0, hard: 0 },
       bests: {
         bugs: 0, output: 0, bigo: 0, scramble: 0, fill: 0,
         http: 0, csslab: 0, regex: 0, sysdesign: 0,
+        hacking: 0, ai: 0, gk: 0,
       },
       soundEnabled: true,
-      theme: 'dark',
+      theme: 'default-dark',
     };
     try {
       const raw = JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null');
@@ -170,12 +270,14 @@ class MechaTechApp {
       return {
         languages: new Set(langs.length > 0 ? langs : LANGUAGES.map((l) => l.id)),
         difficulty: ['easy', 'medium', 'hard'].includes(raw.difficulty) ? raw.difficulty : 'medium',
+        timerEnabled: raw.timerEnabled !== false,
+        timerCustomSec: Number(raw.timerCustomSec) || 0,
         score: Number(raw.score) || 0,
         streak: Number(raw.streak) || 0,
         bestWpm: { ...fallback.bestWpm, ...(raw.bestWpm || {}) },
         bests: { ...fallback.bests, ...(raw.bests || {}) },
         soundEnabled: raw.soundEnabled !== false,
-        theme: raw.theme === 'light' ? 'light' : 'dark',
+        theme: THEME_MAP[raw.theme] ? raw.theme : 'default-dark',
       };
     } catch {
       return fallback;
@@ -189,6 +291,8 @@ class MechaTechApp {
         JSON.stringify({
           languages: Array.from(this.state.languages),
           difficulty: this.state.difficulty,
+          timerEnabled: this.state.timerEnabled,
+          timerCustomSec: this.state.timerCustomSec,
           score: this.state.score,
           streak: this.state.streak,
           bestWpm: this.state.bestWpm,
@@ -200,6 +304,22 @@ class MechaTechApp {
     } catch {}
   }
 
+  resolveRoundTime(defaultSec) {
+    if (!this.state.timerEnabled) return 0;
+    if (this.state.timerCustomSec > 0) return this.state.timerCustomSec;
+    return defaultSec > 0 ? defaultSec : 35;
+  }
+
+  setLangBadge(el, langId) {
+    if (!el) return;
+    const meta = LANGUAGE_MAP[langId];
+    if (!meta) {
+      el.textContent = langId;
+      return;
+    }
+    el.innerHTML = `<span class="lang-svg sm">${meta.logo}</span><span>${meta.name}</span>`;
+  }
+
   cacheDom() {
     this.els = {
       brandBtn: document.getElementById('brand-home'),
@@ -209,13 +329,16 @@ class MechaTechApp {
       hudScore: document.getElementById('hud-score'),
       hudStreak: document.getElementById('hud-streak'),
       soundBtn: document.getElementById('sound-toggle'),
-      themeBtn: document.getElementById('theme-toggle'),
+      themeTrigger: document.getElementById('theme-toggle'),
+      themeMenu: document.getElementById('theme-menu'),
 
       hubView: document.getElementById('hub-view'),
       hubLangFront: document.getElementById('hub-lang-front'),
       hubLangBack: document.getElementById('hub-lang-back'),
       hubPresetBar: document.getElementById('hub-preset-bar'),
       hubDiffBar: document.getElementById('hub-diff-bar'),
+      hubTimerToggle: document.getElementById('hub-timer-toggle'),
+      hubTimerSelect: document.getElementById('hub-timer-select'),
       hubCatBar: document.getElementById('hub-cat-bar'),
       hubGrid: document.getElementById('hub-games-grid'),
       ctaTyping: document.getElementById('cta-start-typing'),
@@ -226,6 +349,8 @@ class MechaTechApp {
       gameTitle: document.getElementById('ws-game-title'),
       gameSub: document.getElementById('ws-game-sub'),
       wsDiffBar: document.getElementById('ws-diff-bar'),
+      wsTimerToggle: document.getElementById('ws-timer-toggle'),
+      wsTimerSelect: document.getElementById('ws-timer-select'),
       wsQuickSwitch: document.getElementById('ws-quick-switch'),
       wsStage: document.getElementById('ws-stage'),
 
@@ -260,31 +385,128 @@ class MechaTechApp {
       if (this.state.soundEnabled) sound.keyClick(120);
     });
 
-    this.els.themeBtn.addEventListener('click', () => {
-      this.state.theme = this.state.theme === 'dark' ? 'light' : 'dark';
-      this.applyTheme();
-      this.saveState();
-      this.renderHud();
-      sound.keyClick(60);
+    // Theme dropdown menu
+    this.els.themeTrigger.addEventListener('click', (e) => {
+      e.stopPropagation();
+      const willOpen = this.els.themeMenu.classList.contains('hidden');
+      this.els.themeMenu.classList.toggle('hidden', !willOpen);
+      this.els.themeTrigger.setAttribute('aria-expanded', String(willOpen));
+    });
+    document.addEventListener('click', (e) => {
+      if (
+        !this.els.themeMenu.classList.contains('hidden') &&
+        !this.els.themeMenu.contains(e.target) &&
+        !this.els.themeTrigger.contains(e.target)
+      ) {
+        this.els.themeMenu.classList.add('hidden');
+        this.els.themeTrigger.setAttribute('aria-expanded', 'false');
+      }
     });
 
+    // Global Timer ON/OFF + Custom Duration bindings (Hub & Workspace synced!)
+    const handleTimerToggle = () => {
+      this.state.timerEnabled = !this.state.timerEnabled;
+      sound.keyClick(this.state.timerEnabled ? 120 : -60);
+      this.saveState();
+      this.renderTimerControls();
+      this.notifyActiveGameConfig();
+    };
+    const handleTimerSelect = (e) => {
+      this.state.timerCustomSec = Number(e.target.value) || 0;
+      if (!this.state.timerEnabled) this.state.timerEnabled = true;
+      sound.keyClick(90);
+      this.saveState();
+      this.renderTimerControls();
+      this.notifyActiveGameConfig();
+    };
+
+    this.els.hubTimerToggle.addEventListener('click', handleTimerToggle);
+    this.els.wsTimerToggle.addEventListener('click', handleTimerToggle);
+    this.els.hubTimerSelect.addEventListener('change', handleTimerSelect);
+    this.els.wsTimerSelect.addEventListener('change', handleTimerSelect);
+
+    // Language drawer
     this.els.langModalBtn.addEventListener('click', () => this.toggleLangDrawer(true));
     this.els.langDrawerClose.addEventListener('click', () => this.toggleLangDrawer(false));
     this.els.langDrawerBackdrop.addEventListener('click', (e) => {
       if (e.target === this.els.langDrawerBackdrop) this.toggleLangDrawer(false);
     });
     window.addEventListener('keydown', (e) => {
-      if (e.key === 'Escape' && !this.els.langDrawerBackdrop.classList.contains('hidden')) {
-        this.toggleLangDrawer(false);
+      if (e.key === 'Escape') {
+        if (!this.els.langDrawerBackdrop.classList.contains('hidden')) {
+          this.toggleLangDrawer(false);
+        }
+        if (!this.els.themeMenu.classList.contains('hidden')) {
+          this.els.themeMenu.classList.add('hidden');
+          this.els.themeTrigger.setAttribute('aria-expanded', 'false');
+        }
       }
     });
   }
 
   applyTheme() {
-    document.documentElement.setAttribute('data-theme', this.state.theme);
+    const theme = THEME_MAP[this.state.theme] || THEMES[0];
+    const root = document.documentElement;
+    root.setAttribute('data-theme-id', theme.id);
+    for (const [prop, val] of Object.entries(theme.vars)) {
+      root.style.setProperty(prop, val);
+    }
+    fx.setThemeColors(theme.particleRgb, theme.particleRgb2);
     const metaTheme = document.querySelector('meta[name="theme-color"]');
-    if (metaTheme) {
-      metaTheme.setAttribute('content', this.state.theme === 'dark' ? '#0c0e11' : '#f4f2ed');
+    if (metaTheme) metaTheme.setAttribute('content', theme.vars['--bg']);
+  }
+
+  renderThemeMenu() {
+    this.els.themeMenu.innerHTML = THEMES.map((t) => {
+      const active = t.id === this.state.theme;
+      return `
+        <button class="theme-option ${active ? 'active' : ''}" type="button" data-theme-id="${t.id}" role="menuitemradio" aria-checked="${active}">
+          <span class="theme-opt-left">
+            <span class="theme-swatch" style="background:${t.vars['--bg']}; border-color:${t.vars['--accent']}"></span>
+            <span>${t.name}</span>
+          </span>
+          <span class="theme-check">${active ? '✓' : ''}</span>
+        </button>`;
+    }).join('');
+
+    this.els.themeMenu.querySelectorAll('.theme-option').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        this.state.theme = btn.dataset.themeId;
+        this.applyTheme();
+        this.saveState();
+        this.renderThemeMenu();
+        this.els.themeMenu.classList.add('hidden');
+        this.els.themeTrigger.setAttribute('aria-expanded', 'false');
+        sound.keyClick(110);
+        const t = THEME_MAP[this.state.theme];
+        if (t) this.showToast(`Theme: ${t.name}`);
+      });
+    });
+  }
+
+  renderTimerControls() {
+    const on = this.state.timerEnabled;
+    const custom = this.state.timerCustomSec;
+
+    const optionsHtml = TIMER_DURATIONS.map(
+      (d) => `<option value="${d.val}" ${custom === d.val ? 'selected' : ''}>${d.label}</option>`
+    ).join('');
+
+    [this.els.hubTimerToggle, this.els.wsTimerToggle].forEach((btn) => {
+      btn.classList.toggle('active', on);
+      btn.setAttribute('aria-pressed', String(on));
+      btn.textContent = on ? 'Timer: ON' : 'Timer: OFF';
+    });
+
+    [this.els.hubTimerSelect, this.els.wsTimerSelect].forEach((sel) => {
+      sel.innerHTML = optionsHtml;
+      sel.disabled = !on;
+    });
+  }
+
+  notifyActiveGameConfig() {
+    if (this.activeInstance && typeof this.activeInstance.onConfigChange === 'function') {
+      this.activeInstance.onConfigChange();
     }
   }
 
@@ -301,7 +523,7 @@ class MechaTechApp {
     clearTimeout(this.toastTimer);
     this.toastTimer = setTimeout(() => {
       this.els.toast.classList.add('hidden');
-    }, 2000);
+    }, 1900);
   }
 
   toggleLanguage(langId) {
@@ -334,9 +556,7 @@ class MechaTechApp {
   onLanguagesUpdated() {
     this.saveState();
     this.renderLanguageUI();
-    if (this.activeInstance && typeof this.activeInstance.onConfigChange === 'function') {
-      this.activeInstance.onConfigChange();
-    }
+    this.notifyActiveGameConfig();
   }
 
   setDifficulty(diffId) {
@@ -346,15 +566,13 @@ class MechaTechApp {
     this.saveState();
     this.renderDifficultyUI();
     this.renderHubCards();
-    if (this.activeInstance && typeof this.activeInstance.onConfigChange === 'function') {
-      this.activeInstance.onConfigChange();
-    }
+    this.notifyActiveGameConfig();
   }
 
   renderLanguageUI() {
     const active = Array.from(this.state.languages);
     if (active.length === LANGUAGES.length) {
-      this.els.langSummary.textContent = 'All 12 Langs';
+      this.els.langSummary.textContent = `All ${LANGUAGES.length} Langs`;
     } else if (active.length <= 2) {
       this.els.langSummary.textContent = active.map((id) => LANGUAGE_MAP[id].short).join(' + ');
     } else {
@@ -370,7 +588,7 @@ class MechaTechApp {
           const on = this.state.languages.has(l.id);
           return `
             <button class="lang-chip ${on ? 'active' : ''}" type="button" data-lang="${l.id}" aria-pressed="${on}">
-              <span class="lang-dot" style="background:${l.color}"></span>
+              <span class="lang-svg">${l.logo}</span>
               <span>${l.name}</span>
             </button>`;
         })
@@ -383,7 +601,6 @@ class MechaTechApp {
     renderChips(this.els.hubLangFront, frontLangs);
     renderChips(this.els.hubLangBack, backLangs);
 
-    // Quick stack presets on both Hub and Drawer
     const renderPresets = (container) => {
       container.innerHTML = LANGUAGE_PRESETS.map((p) => {
         const isMatch =
@@ -401,7 +618,6 @@ class MechaTechApp {
     renderPresets(this.els.hubPresetBar);
     renderPresets(this.els.langPresetRow);
 
-    // Grouped Frontend / Backend list inside Drawer
     const buildDrawerGroup = (title, list) => `
       <div class="lang-group-head">${title}</div>
       ${list
@@ -411,7 +627,7 @@ class MechaTechApp {
             <div class="lang-row ${on ? 'active' : ''}">
               <button class="lang-row-toggle" type="button" data-lang="${l.id}" aria-pressed="${on}">
                 <span class="lang-check">${on ? '✓' : ''}</span>
-                <span class="lang-dot" style="background:${l.color}"></span>
+                <span class="lang-svg">${l.logo}</span>
                 <span class="lang-row-name">${l.name}</span>
                 <span class="lang-row-ext">${l.ext}</span>
               </button>
@@ -528,11 +744,6 @@ class MechaTechApp {
     this.els.soundBtn.innerHTML = this.state.soundEnabled
       ? `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>`
       : `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><line x1="23" y1="9" x2="17" y2="15"/><line x1="17" y1="9" x2="23" y2="15"/></svg>`;
-
-    this.els.themeBtn.title = this.state.theme === 'dark' ? 'Switch to light theme' : 'Switch to dark theme';
-    this.els.themeBtn.innerHTML = this.state.theme === 'dark'
-      ? `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>`
-      : `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>`;
   }
 
   animateScoreTo(target) {
@@ -565,7 +776,6 @@ class MechaTechApp {
     this.els.hudReadout.classList.toggle('streak-hot', this.state.streak >= 3);
     this.animateScoreTo(this.state.score);
 
-    // 60 FPS celebration sparks + floating score popup
     if (anchorEl && anchorEl.getBoundingClientRect) {
       const r = anchorEl.getBoundingClientRect();
       fx.burst(r.left + r.width * 0.5, r.top + r.height * 0.5, { count: 14, speed: 200 });
@@ -639,6 +849,7 @@ class MechaTechApp {
     this.els.gameTitle.textContent = meta.name;
     this.els.gameSub.textContent = meta.tagline;
     this.renderQuickSwitcher();
+    this.renderTimerControls();
 
     this.activeInstance = new meta.ctor(this);
     this.activeInstance.mount(this.els.wsStage);

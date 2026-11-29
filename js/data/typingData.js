@@ -395,3 +395,5 @@ export const TYPING_SNIPPETS = [
 ];
 import { TYPING_SNIPPETS_EXT } from './typingDataExt.js';
 TYPING_SNIPPETS.push(...TYPING_SNIPPETS_EXT);
+import { C_TYPING } from './cLangData.js';
+TYPING_SNIPPETS.push(...C_TYPING);

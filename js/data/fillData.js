@@ -557,3 +557,5 @@ export const FILL_DATA = [
 ];
 import { FILL_DATA_EXT } from './fillDataExt.js';
 FILL_DATA.push(...FILL_DATA_EXT);
+import { C_FILL } from './cLangData.js';
+FILL_DATA.push(...C_FILL);

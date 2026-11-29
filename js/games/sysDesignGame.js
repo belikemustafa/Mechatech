@@ -135,9 +135,9 @@ export class SysDesignGame {
       btn.addEventListener('click', () => this.choose(this.options[Number(btn.dataset.idx)], btn));
     });
 
-    const sec = TIME_BY_DIFF[diff] || 0;
+    const sec = this.app.resolveRoundTime(TIME_BY_DIFF[diff] || 35);
     if (sec > 0) {
-      this.els.timer.classList.remove('muted');
+      this.els.timer.classList.remove('muted', 'danger');
       this.timer = new FrameTimer({
         durationSec: sec,
         onTick: (ratio, rem) => {
@@ -149,7 +149,7 @@ export class SysDesignGame {
       });
       this.timer.start();
     } else {
-      this.els.timer.textContent = 'Relaxed';
+      this.els.timer.textContent = 'Timer Off';
       this.els.timer.classList.remove('danger');
       this.els.timer.classList.add('muted');
       this.els.progress.style.transform = 'scaleX(1)';

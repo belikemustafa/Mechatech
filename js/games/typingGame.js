@@ -352,6 +352,13 @@ export class TypingGame {
     this.focusInput();
   }
 
+  getEffectiveLimitSec() {
+    if (!this.app.state.timerEnabled) return 0;
+    if (this.timerMode === 'race') return 0;
+    if (this.app.state.timerCustomSec > 0) return this.app.state.timerCustomSec;
+    return Number(this.timerMode) || 60;
+  }
+
   resetSessionCounters() {
     this.stopLoop();
     this.started = false;
@@ -370,13 +377,14 @@ export class TypingGame {
     this.els.acc.textContent = '100%';
     this.els.mistakes.textContent = '0';
 
-    if (this.timerMode === 'race') {
-      this.els.timeLabel.textContent = 'ELAPSED';
+    const limitSec = this.getEffectiveLimitSec();
+    if (limitSec <= 0) {
+      this.els.timeLabel.textContent = this.app.state.timerEnabled ? 'ELAPSED' : 'UNTIMED';
       this.els.time.textContent = '0.0s';
       this.els.progress.style.transform = 'scaleX(0)';
     } else {
       this.els.timeLabel.textContent = 'TIME LEFT';
-      this.els.time.textContent = `${Number(this.timerMode).toFixed(1)}s`;
+      this.els.time.textContent = `${limitSec.toFixed(1)}s`;
       this.els.progress.style.transform = 'scaleX(1)';
     }
   }
@@ -392,7 +400,7 @@ export class TypingGame {
     this.cursor = 0;
 
     const langMeta = LANGUAGE_MAP[this.snippet.lang];
-    this.els.langBadge.textContent = langMeta ? langMeta.name : this.snippet.lang;
+    this.app.setLangBadge(this.els.langBadge, this.snippet.lang);
     this.els.title.textContent = `${this.snippet.title}${langMeta ? langMeta.ext : ''}`;
 
     const frag = document.createDocumentFragment();
@@ -491,10 +499,10 @@ export class TypingGame {
     // Check snippet completion
     if (this.cursor >= this.targetChars.length) {
       this.snippetsCompleted++;
-      if (this.timerMode === 'race') {
+      if (this.getEffectiveLimitSec() <= 0) {
         this.finishRun();
       } else {
-        // In 30s/60s sprint mode, seamlessly load next snippet while timer continues!
+        // In timed sprint mode, seamlessly load next snippet while timer continues!
         sound.success();
         this.loadNewSnippet(false);
       }
@@ -549,7 +557,7 @@ export class TypingGame {
 
   startLoop() {
     this.stopLoop();
-    const limitSec = this.timerMode === 'race' ? 0 : Number(this.timerMode);
+    const limitSec = this.getEffectiveLimitSec();
 
     const frame = (now) => {
       if (!this.started || this.finished) return;
@@ -621,9 +629,9 @@ export class TypingGame {
     this.stopLoop();
     this.els.input.blur();
 
+    const limitSec = this.getEffectiveLimitSec();
     const elapsedSec = Math.max(0.5, (performance.now() - this.startTime) / 1000);
-    const displayTime =
-      this.timerMode === 'race' ? elapsedSec : Math.min(Number(this.timerMode), elapsedSec);
+    const displayTime = limitSec <= 0 ? elapsedSec : Math.min(limitSec, elapsedSec);
     const netWpm = this.computeNetWpm(displayTime);
     const rawWpm = this.computeRawWpm(displayTime);
     const acc = this.computeAccuracy();
@@ -643,10 +651,11 @@ export class TypingGame {
     this.els.wpm.textContent = String(netWpm);
     this.els.acc.textContent = `${acc}%`;
     this.els.mistakes.textContent = String(this.totalMistakes);
-    this.els.time.textContent = this.timerMode === 'race' ? `${displayTime.toFixed(1)}s` : '0.0s';
-    this.els.progress.style.transform = this.timerMode === 'race' ? 'scaleX(1)' : 'scaleX(0)';
+    this.els.time.textContent = limitSec <= 0 ? `${displayTime.toFixed(1)}s` : '0.0s';
+    this.els.progress.style.transform = limitSec <= 0 ? 'scaleX(1)' : 'scaleX(0)';
 
-    this.els.resMeta.textContent = `${langMeta ? langMeta.name : this.snippet.lang} • ${this.app.state.difficulty.toUpperCase()} • ${this.timerMode === 'race' ? 'SNIPPET RACE' : this.timerMode + 'S SPRINT'}`;
+    const modeTag = limitSec <= 0 ? (this.app.state.timerEnabled ? 'SNIPPET RACE' : 'UNTIMED') : `${limitSec}S SPRINT`;
+    this.els.resMeta.textContent = `${langMeta ? langMeta.name : this.snippet.lang} • ${this.app.state.difficulty.toUpperCase()} • ${modeTag}`;
     this.els.resWpm.textContent = String(netWpm);
     this.els.resAcc.textContent = `${acc}%`;
     this.els.resMistakes.textContent = String(this.totalMistakes);
@@ -697,22 +706,25 @@ export class TypingGame {
       y: padY + plotH - (val / maxVal) * plotH,
     }));
 
+    const accent =
+      getComputedStyle(document.documentElement).getPropertyValue('--accent').trim() || '#f59e0b';
+
     // Fill area under line
-    const grad = ctx.createLinearGradient(0, padY, 0, h - padY);
-    grad.addColorStop(0, 'rgba(245, 158, 11, 0.28)');
-    grad.addColorStop(1, 'rgba(245, 158, 11, 0.0)');
+    ctx.save();
+    ctx.globalAlpha = 0.22;
     ctx.beginPath();
     ctx.moveTo(pts[0].x, h - padY);
     pts.forEach((p) => ctx.lineTo(p.x, p.y));
     ctx.lineTo(pts[pts.length - 1].x, h - padY);
     ctx.closePath();
-    ctx.fillStyle = grad;
+    ctx.fillStyle = accent;
     ctx.fill();
+    ctx.restore();
 
-    // Smooth amber stroke
+    // Smooth theme-matched stroke
     ctx.beginPath();
     pts.forEach((p, idx) => (idx === 0 ? ctx.moveTo(p.x, p.y) : ctx.lineTo(p.x, p.y)));
-    ctx.strokeStyle = '#f59e0b';
+    ctx.strokeStyle = accent;
     ctx.lineWidth = 2.25;
     ctx.lineJoin = 'round';
     ctx.lineCap = 'round';
@@ -722,7 +734,7 @@ export class TypingGame {
     const last = pts[pts.length - 1];
     ctx.beginPath();
     ctx.arc(last.x, last.y, 4, 0, Math.PI * 2);
-    ctx.fillStyle = '#f59e0b';
+    ctx.fillStyle = accent;
     ctx.fill();
   }
 }

@@ -95,6 +95,14 @@ const KEYWORDS = {
     'Ok', 'Err', 'Option', 'Result', 'Vec', 'String', 'Box', 'Arc', 'Mutex',
     'usize', 'isize', 'i32', 'i64', 'u32', 'u64', 'f64', 'bool', 'str',
   ]),
+  c: new Set([
+    'int', 'long', 'short', 'double', 'float', 'char', 'void', 'unsigned',
+    'signed', 'const', 'static', 'extern', 'inline', 'volatile', 'register',
+    'struct', 'union', 'enum', 'typedef', 'sizeof', 'return', 'if', 'else',
+    'for', 'while', 'do', 'switch', 'case', 'default', 'break', 'continue',
+    'goto', 'NULL', 'size_t', 'uint8_t', 'uint32_t', 'int32_t', 'int64_t',
+    'bool', 'true', 'false', 'FILE',
+  ]),
   cpp: new Set([
     'int', 'long', 'double', 'float', 'bool', 'char', 'void', 'auto', 'const',
     'constexpr', 'static', 'inline', 'struct', 'class', 'public', 'private',
@@ -174,7 +182,7 @@ export function tokenizeCode(code, lang = 'javascript') {
       i = j;
       continue;
     }
-    if ((lang === 'cpp' && ch === '#') || ((lang === 'python' || lang === 'java') && ch === '@')) {
+    if (((lang === 'c' || lang === 'cpp') && ch === '#') || ((lang === 'python' || lang === 'java') && ch === '@')) {
       let j = i + 1;
       while (j < len && /[a-zA-Z0-9_.]/.test(code[j])) j++;
       tokens.push({ type: 'kw', value: code.slice(i, j) });

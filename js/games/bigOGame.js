@@ -107,7 +107,7 @@ export class BigOGame {
     if (!this.current) return;
 
     const langMeta = LANGUAGE_MAP[this.current.lang];
-    this.els.lang.textContent = langMeta ? langMeta.name : this.current.lang;
+    this.app.setLangBadge(this.els.lang, this.current.lang);
     this.els.metric.textContent = `Identify the ${this.current.metric}`;
     this.els.file.textContent = `analysis${langMeta ? langMeta.ext : ''}`;
     this.els.code.innerHTML = highlightCode(this.current.code, this.current.lang);
@@ -130,9 +130,9 @@ export class BigOGame {
       btn.addEventListener('click', () => this.choose(this.options[Number(btn.dataset.idx)]));
     });
 
-    const sec = TIME_BY_DIFF[diff] || 0;
+    const sec = this.app.resolveRoundTime(TIME_BY_DIFF[diff] || 35);
     if (sec > 0) {
-      this.els.timer.classList.remove('muted');
+      this.els.timer.classList.remove('muted', 'danger');
       this.timer = new FrameTimer({
         durationSec: sec,
         onTick: (ratio, rem) => {
@@ -144,7 +144,7 @@ export class BigOGame {
       });
       this.timer.start();
     } else {
-      this.els.timer.textContent = 'Relaxed';
+      this.els.timer.textContent = 'Timer Off';
       this.els.timer.classList.remove('danger');
       this.els.timer.classList.add('muted');
       this.els.progress.style.transform = 'scaleX(1)';

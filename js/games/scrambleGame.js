@@ -116,7 +116,7 @@ export class ScrambleGame {
     if (!this.current) return;
 
     const langMeta = LANGUAGE_MAP[this.current.lang];
-    this.els.lang.textContent = langMeta ? langMeta.name : this.current.lang;
+    this.app.setLangBadge(this.els.lang, this.current.lang);
     this.els.title.textContent = this.current.title;
     this.els.prompt.textContent = this.current.decoy
       ? `Place ${this.current.lines.length} lines in order — leave the decoy line out!`
@@ -139,9 +139,9 @@ export class ScrambleGame {
     this.placed = [];
     this.renderZones();
 
-    const sec = TIME_BY_DIFF[diff] || 0;
+    const sec = this.app.resolveRoundTime(TIME_BY_DIFF[diff] || 50);
     if (sec > 0) {
-      this.els.timer.classList.remove('muted');
+      this.els.timer.classList.remove('muted', 'danger');
       this.timer = new FrameTimer({
         durationSec: sec,
         onTick: (ratio, rem) => {
@@ -153,7 +153,7 @@ export class ScrambleGame {
       });
       this.timer.start();
     } else {
-      this.els.timer.textContent = 'Relaxed';
+      this.els.timer.textContent = 'Timer Off';
       this.els.timer.classList.remove('danger');
       this.els.timer.classList.add('muted');
       this.els.progress.style.transform = 'scaleX(1)';

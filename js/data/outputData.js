@@ -503,3 +503,5 @@ export const OUTPUT_DATA = [
 ];
 import { OUTPUT_DATA_EXT } from './outputDataExt.js';
 OUTPUT_DATA.push(...OUTPUT_DATA_EXT);
+import { C_OUTPUT } from './cLangData.js';
+OUTPUT_DATA.push(...C_OUTPUT);

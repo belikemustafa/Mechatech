@@ -1,9 +1,11 @@
 /**
- * 60 FPS GPU-friendly visual effects engine:
- * - Pooled canvas micro-sparks (stops RAF automatically when idle -> 0% idle CPU)
- * - Floating +points popups
- * - Reduced-motion aware
+ * 60 FPS GPU-friendly visual effects & immersive dark animated atmosphere engine:
+ * 1. Background kinetic starlight & subtle drifting code glyphs (theme-reactive, pauses when tab hidden)
+ * 2. Pooled spark burst canvas (idles at 0% CPU when empty)
+ * 3. Floating +points popups & micro-shake helpers
  */
+
+const GLYPHS = ['{ }', '/>', '01', '=>', 'λ', '::', '&&', '[]', '#!'];
 
 class FxEngine {
   constructor() {
@@ -11,32 +13,162 @@ class FxEngine {
     this.ctx = null;
     this.particles = [];
     this.rafId = null;
+
+    this.bgCanvas = null;
+    this.bgCtx = null;
+    this.bgNodes = [];
+    this.bgRaf = null;
+    this.bgLast = 0;
+    this.themeRgb1 = '245, 158, 11';
+    this.themeRgb2 = '56, 189, 248';
+
     this.reducedMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches || false;
     this.lastTime = 0;
   }
 
   init() {
     this.canvas = document.getElementById('fx-canvas');
-    if (!this.canvas) return;
-    this.ctx = this.canvas.getContext('2d');
+    if (this.canvas) {
+      this.ctx = this.canvas.getContext('2d');
+    }
+    this.bgCanvas = document.getElementById('bg-canvas');
+    if (this.bgCanvas) {
+      this.bgCtx = this.bgCanvas.getContext('2d');
+    }
     this.resize();
     window.addEventListener('resize', () => this.resize(), { passive: true });
+    document.addEventListener('visibilitychange', () => {
+      if (document.hidden) {
+        this.stopBgLoop();
+      } else {
+        this.startBgLoop();
+      }
+    });
+    this.seedBgNodes();
+    this.startBgLoop();
+  }
+
+  setThemeColors(rgb1, rgb2) {
+    if (rgb1) this.themeRgb1 = rgb1;
+    if (rgb2) this.themeRgb2 = rgb2;
   }
 
   resize() {
-    if (!this.canvas) return;
     const dpr = Math.min(window.devicePixelRatio || 1, 2);
-    this.canvas.width = Math.floor(window.innerWidth * dpr);
-    this.canvas.height = Math.floor(window.innerHeight * dpr);
-    if (this.ctx) {
+    const w = window.innerWidth;
+    const h = window.innerHeight;
+    if (this.canvas && this.ctx) {
+      this.canvas.width = Math.floor(w * dpr);
+      this.canvas.height = Math.floor(h * dpr);
       this.ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+    if (this.bgCanvas && this.bgCtx) {
+      this.bgCanvas.width = Math.floor(w * dpr);
+      this.bgCanvas.height = Math.floor(h * dpr);
+      this.bgCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+  }
+
+  seedBgNodes() {
+    if (!this.bgCanvas) return;
+    const w = window.innerWidth;
+    const h = window.innerHeight;
+    const isMobile = w < 640;
+    const dotCount = isMobile ? 20 : 34;
+    const glyphCount = isMobile ? 6 : 11;
+    this.bgNodes = [];
+
+    for (let i = 0; i < dotCount; i++) {
+      this.bgNodes.push({
+        kind: 'dot',
+        x: Math.random() * w,
+        y: Math.random() * h,
+        vx: (Math.random() - 0.5) * 9,
+        vy: -(5 + Math.random() * 11),
+        r: 1 + Math.random() * 1.7,
+        alpha: 0.1 + Math.random() * 0.2,
+        alt: i % 2 === 1,
+        phase: Math.random() * Math.PI * 2,
+      });
+    }
+    for (let i = 0; i < glyphCount; i++) {
+      this.bgNodes.push({
+        kind: 'glyph',
+        text: GLYPHS[i % GLYPHS.length],
+        x: Math.random() * w,
+        y: Math.random() * h,
+        vx: (Math.random() - 0.5) * 6,
+        vy: -(4 + Math.random() * 8),
+        size: 10 + Math.random() * 3,
+        alpha: 0.045 + Math.random() * 0.055,
+        alt: i % 2 === 0,
+        phase: Math.random() * Math.PI * 2,
+      });
+    }
+  }
+
+  startBgLoop() {
+    if (this.reducedMotion || !this.bgCtx || this.bgRaf !== null) return;
+    this.bgLast = performance.now();
+    const tick = (now) => {
+      if (document.hidden) {
+        this.bgRaf = null;
+        return;
+      }
+      const dt = Math.min(0.05, (now - this.bgLast) / 1000);
+      this.bgLast = now;
+
+      const ctx = this.bgCtx;
+      const w = window.innerWidth;
+      const h = window.innerHeight;
+      ctx.clearRect(0, 0, w, h);
+
+      for (let i = 0; i < this.bgNodes.length; i++) {
+        const n = this.bgNodes[i];
+        n.phase += dt * 1.2;
+        n.x += (n.vx + Math.sin(n.phase) * 3) * dt;
+        n.y += n.vy * dt;
+
+        if (n.y < -24) {
+          n.y = h + 20;
+          n.x = Math.random() * w;
+        }
+        if (n.x < -30) n.x = w + 24;
+        if (n.x > w + 30) n.x = -24;
+
+        const rgb = n.alt ? this.themeRgb2 : this.themeRgb1;
+        const pulse = 0.72 + 0.28 * Math.sin(n.phase);
+
+        if (n.kind === 'dot') {
+          ctx.beginPath();
+          ctx.arc(n.x, n.y, n.r, 0, Math.PI * 2);
+          ctx.fillStyle = `rgba(${rgb}, ${(n.alpha * pulse).toFixed(3)})`;
+          ctx.fill();
+        } else {
+          ctx.font = `600 ${n.size}px "JetBrains Mono", monospace`;
+          ctx.fillStyle = `rgba(${rgb}, ${(n.alpha * pulse).toFixed(3)})`;
+          ctx.fillText(n.text, n.x, n.y);
+        }
+      }
+
+      this.bgRaf = requestAnimationFrame(tick);
+    };
+    this.bgRaf = requestAnimationFrame(tick);
+  }
+
+  stopBgLoop() {
+    if (this.bgRaf !== null) {
+      cancelAnimationFrame(this.bgRaf);
+      this.bgRaf = null;
     }
   }
 
   burst(x = window.innerWidth * 0.5, y = window.innerHeight * 0.35, opts = {}) {
     if (this.reducedMotion || !this.ctx) return;
     const count = opts.count || 18;
-    const colors = opts.colors || ['#f59e0b', '#fbbf24', '#22c55e', '#38bdf8'];
+    const accent = getComputedStyle(document.documentElement).getPropertyValue('--accent').trim() || '#f59e0b';
+    const good = getComputedStyle(document.documentElement).getPropertyValue('--good').trim() || '#22c55e';
+    const colors = opts.colors || [accent, good, '#38bdf8', '#ffffff'];
     for (let i = 0; i < count; i++) {
       const angle = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.45;
       const speed = (opts.speed || 220) * (0.45 + Math.random() * 0.75);
@@ -46,7 +178,6 @@ class FxEngine {
         vx: Math.cos(angle) * speed,
         vy: Math.sin(angle) * speed - 65,
         size: 2.5 + Math.random() * 3,
-        alpha: 1,
         life: 0,
         maxLife: 0.45 + Math.random() * 0.32,
         color: colors[i % colors.length],

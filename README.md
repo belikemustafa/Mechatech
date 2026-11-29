@@ -1,30 +1,30 @@
 # MechaTech
 
-A fast, animated 60 FPS full-stack software engineering mini-game arcade and timed code typing studio built with zero dependencies (pure HTML, ES Modules, and Vanilla CSS).
+An immersive, 60 FPS software engineering mini-game arcade and timed code typing studio built with zero dependencies (pure HTML, ES Modules, and Vanilla CSS).
 
-## 12 Programming Languages (Frontend & Backend)
+## Highlights
 
-Mix and match one or multiple languages at any time, or pick quick stacks (`All 12`, `Frontend`, `Backend`, `Full-Stack`, `Systems`):
-
-- **Frontend**: HTML, CSS, JavaScript, TypeScript, React (JSX)
-- **Backend & Systems**: Python, Go, Java, C#, SQL, Rust, C++
-
-## 10 Mini-Games (Easy, Medium & Hard)
-
-1. **Code Type Sprint** — Timed code typing (`30s`, `60s`, or `Snippet Race`) across all 12 languages with real-time **WPM**, **Accuracy %**, **Mistakes**, 60 FPS gliding caret, mobile quick-symbol dock, auto-indent, and a post-run WPM pace chart.
-2. **Bug Hunter** — Inspect real frontend & backend code snippets and tap the exact broken line.
-3. **CSS Layout Lab** — Visual frontend arena with live rendered Flexbox, Grid, Subgrid & cascade previews.
-4. **API & HTTP Reflex** — Backend wire mastery covering REST status codes, idempotency, caching, CORS, and auth.
-5. **Trace Output** — Mentally execute tricky runtime snippets and predict the exact output.
-6. **Regex Lab** — Interactive multi-select pattern matcher for anchors, boundaries, lookaheads, and backreferences.
-7. **System Design Triage** — On-call incident & architecture scenarios covering N+1 queries, cache stampedes, queues, and Core Web Vitals.
-8. **Big-O Radar** — Classify algorithm, SQL query plan, and React rendering complexity.
-9. **Syntax Scramble** — Rebuild shuffled functions in execution order (Hard mode includes a decoy line to leave out).
-10. **Code Fill Blitz** — Complete missing keywords, operators, and standard library idioms under time pressure.
+- **13 Programming Languages** with authentic brand SVG logos:
+  - **Frontend**: JavaScript, TypeScript, HTML, CSS, React (JSX)
+  - **Backend & Systems**: Python, C, C++, Go, Java, C#, SQL, Rust
+- **12 Iconic Dark Editor Themes**: Default Dark, Legacy Dark, Catppuccin, Dracula, Everforest, Gruvbox Material, Monokai, Nord, One Dark Pro, Tokyo Night, Solarized Dark, and Vesper — complete with syntax tokens and theme-tinted animated backgrounds.
+- **Global Timer Mode (Every Game)**: Toggle **Timer ON / OFF** and choose **Auto** or custom countdowns (`10s`, `15s`, `20s`, `30s`, `45s`, `60s`, `90s`) in any game.
+- **13 Mini-Games (Easy, Medium & Hard)**:
+  1. **Code Type Sprint** — Timed code typing with live WPM, Accuracy %, Mistakes, auto-indent, mobile quick-symbol dock, and WPM sparkline chart.
+  2. **Cyber Breach** — Ethical hacking & AppSec (SQLi, XSS, SSRF, JWT exploits, timing attacks, memory safety).
+  3. **AI & ML Forge** — Transformers, RAG, embeddings, quantization, LoRA, KV cache & prompt injection defense.
+  4. **CS General Knowledge** — OS kernels, Linux permissions, TCP/QUIC, Git internals, CPU cache lines & binary.
+  5. **Bug Hunter** — Tap the exact broken line in real code snippets.
+  6. **CSS Layout Lab** — Visual frontend arena with live rendered Flexbox, Grid & Subgrid previews.
+  7. **API & HTTP Reflex** — REST status codes, idempotency, caching, CORS & auth headers.
+  8. **Trace Output** — Predict exact runtime behavior across 13 languages.
+  9. **Regex Lab** — Multi-select pattern matching for boundaries, lookaheads & backreferences.
+  10. **System Design Triage** — On-call scaling, DB indexing, queues, cache stampedes & Core Web Vitals.
+  11. **Big-O Radar** — Algorithm, SQL query plan, C memory & React rendering complexity.
+  12. **Syntax Scramble** — Reorder shuffled code blocks (with decoys on Hard).
+  13. **Code Fill Blitz** — Complete missing syntax, keywords & idioms.
 
 ## Local Development
-
-No build step required. Serve the project root with any static HTTP server:
 
 ```bash
 npx serve .

@@ -533,3 +533,5 @@ export const SCRAMBLE_DATA = [
 ];
 import { SCRAMBLE_DATA_EXT } from './scrambleDataExt.js';
 SCRAMBLE_DATA.push(...SCRAMBLE_DATA_EXT);
+import { C_SCRAMBLE } from './cLangData.js';
+SCRAMBLE_DATA.push(...C_SCRAMBLE);
