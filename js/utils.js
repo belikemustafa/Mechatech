@@ -33,7 +33,7 @@ export function pickNextItem(pool, recentIds) {
   const candidates = fresh.length > 0 ? fresh : pool;
   const picked = candidates[Math.floor(Math.random() * candidates.length)];
   recentIds.push(picked.id);
-  const maxRemember = Math.max(1, Math.min(pool.length - 1, 10));
+  const maxRemember = Math.max(1, Math.min(pool.length - 1, 25));
   while (recentIds.length > maxRemember) recentIds.shift();
   return picked;
 }

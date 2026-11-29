@@ -244,3 +244,5 @@ export const AI_DATA = [
     explanation: 'HNSW navigates layered small-world graphs from coarse to fine hops, delivering sub-linear high-recall ANN search.',
   },
 ];
+import { AI_PACK_2 } from './aiPack2.js';
+AI_DATA.push(...AI_PACK_2);

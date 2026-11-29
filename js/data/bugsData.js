@@ -824,3 +824,5 @@ import { BUGS_DATA_EXT } from './bugsDataExt.js';
 BUGS_DATA.push(...BUGS_DATA_EXT);
 import { C_BUGS } from './cLangData.js';
 BUGS_DATA.push(...C_BUGS);
+import { BUGS_PACK_2 } from './bugsPack2.js';
+BUGS_DATA.push(...BUGS_PACK_2);

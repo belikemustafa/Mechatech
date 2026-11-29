@@ -279,3 +279,5 @@ export const SYSDESIGN_DATA = [
     explanation: 'Writing the outbox row atomically with business data lets a relay/CDC worker publish to Kafka with at-least-once delivery.',
   },
 ];
+import { SYSDESIGN_PACK_2 } from './sysDesignPack2.js';
+SYSDESIGN_DATA.push(...SYSDESIGN_PACK_2);

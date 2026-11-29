@@ -559,3 +559,5 @@ import { FILL_DATA_EXT } from './fillDataExt.js';
 FILL_DATA.push(...FILL_DATA_EXT);
 import { C_FILL } from './cLangData.js';
 FILL_DATA.push(...C_FILL);
+import { FILL_PACK_2 } from './fillPack2.js';
+FILL_DATA.push(...FILL_PACK_2);

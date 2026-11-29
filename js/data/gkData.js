@@ -244,3 +244,5 @@ export const GK_DATA = [
     explanation: 'MVCC stores multiple tuple versions with transaction IDs so concurrent reads see a consistent snapshot without lock contention.',
   },
 ];
+import { GK_PACK_2 } from './gkPack2.js';
+GK_DATA.push(...GK_PACK_2);

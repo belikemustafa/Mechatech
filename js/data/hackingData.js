@@ -274,3 +274,5 @@ export const HACKING_DATA = [
     explanation: 'Validating and connecting on separate DNS lookups creates a TOCTOU gap; pin the resolved socket IP or enforce egress rules at the network/proxy layer.',
   },
 ];
+import { HACKING_PACK_2 } from './hackingPack2.js';
+HACKING_DATA.push(...HACKING_PACK_2);

@@ -505,3 +505,5 @@ import { OUTPUT_DATA_EXT } from './outputDataExt.js';
 OUTPUT_DATA.push(...OUTPUT_DATA_EXT);
 import { C_OUTPUT } from './cLangData.js';
 OUTPUT_DATA.push(...C_OUTPUT);
+import { OUTPUT_PACK_2 } from './outputPack2.js';
+OUTPUT_DATA.push(...OUTPUT_PACK_2);

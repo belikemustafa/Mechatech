@@ -559,3 +559,5 @@ import { BIGO_DATA_EXT } from './bigODataExt.js';
 BIGO_DATA.push(...BIGO_DATA_EXT);
 import { C_BIGO } from './cLangData.js';
 BIGO_DATA.push(...C_BIGO);
+import { BIGO_PACK_2 } from './bigOPack2.js';
+BIGO_DATA.push(...BIGO_PACK_2);

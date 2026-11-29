@@ -219,3 +219,5 @@ export const HTTP_DATA = [
     explanation: '413 Content Too Large (formerly Payload Too Large) tells clients the request entity exceeds configured limits.',
   },
 ];
+import { HTTP_PACK_2 } from './httpPack2.js';
+HTTP_DATA.push(...HTTP_PACK_2);

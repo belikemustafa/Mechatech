@@ -306,3 +306,5 @@ export const CSS_LAB_DATA = [
     explanation: 'CSS Subgrid lets nested card internals inherit the parent grid\'s row tracks so titles, bodies, and footers align across columns.',
   },
 ];
+import { CSS_LAB_PACK_2 } from './cssLabPack2.js';
+CSS_LAB_DATA.push(...CSS_LAB_PACK_2);

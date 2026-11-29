@@ -190,3 +190,5 @@ export const REGEX_DATA = [
     explanation: '`(?!.*\\.\\.)` rejects any string containing `..` anywhere inside it.',
   },
 ];
+import { REGEX_PACK_2 } from './regexPack2.js';
+REGEX_DATA.push(...REGEX_PACK_2);
