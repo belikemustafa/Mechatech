@@ -24,6 +24,9 @@ class FxEngine {
 
     this.reducedMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches || false;
     this.lastTime = 0;
+    this.lastWidth = window.innerWidth;
+    this.viewW = window.innerWidth;
+    this.viewH = window.innerHeight;
   }
 
   init() {
@@ -35,8 +38,8 @@ class FxEngine {
     if (this.bgCanvas) {
       this.bgCtx = this.bgCanvas.getContext('2d');
     }
-    this.resize();
-    window.addEventListener('resize', () => this.resize(), { passive: true });
+    this.resize(true);
+    window.addEventListener('resize', () => this.onWindowResize(), { passive: true });
     document.addEventListener('visibilitychange', () => {
       if (document.hidden) {
         this.stopBgLoop();
@@ -53,10 +56,33 @@ class FxEngine {
     if (rgb2) this.themeRgb2 = rgb2;
   }
 
-  resize() {
+  onWindowResize() {
+    const active = document.activeElement;
+    const isInputFocused = !!(
+      active &&
+      (active.tagName === 'INPUT' ||
+        active.tagName === 'TEXTAREA' ||
+        active.tagName === 'SELECT' ||
+        active.isContentEditable)
+    );
+    const w = window.innerWidth;
+    // Ignore height-only resizes caused by mobile virtual keyboard open/close
+    if (isInputFocused && Math.abs(w - this.lastWidth) < 2) {
+      return;
+    }
+    this.resize(false);
+  }
+
+  resize(force = false) {
     const dpr = Math.min(window.devicePixelRatio || 1, 2);
     const w = window.innerWidth;
     const h = window.innerHeight;
+    if (!force && Math.abs(w - this.lastWidth) < 2 && Math.abs(h - this.viewH) < 2) {
+      return;
+    }
+    this.lastWidth = w;
+    this.viewW = w;
+    this.viewH = h;
     if (this.canvas && this.ctx) {
       this.canvas.width = Math.floor(w * dpr);
       this.canvas.height = Math.floor(h * dpr);
@@ -119,8 +145,8 @@ class FxEngine {
       this.bgLast = now;
 
       const ctx = this.bgCtx;
-      const w = window.innerWidth;
-      const h = window.innerHeight;
+      const w = this.viewW || window.innerWidth;
+      const h = this.viewH || window.innerHeight;
       ctx.clearRect(0, 0, w, h);
 
       for (let i = 0; i < this.bgNodes.length; i++) {
@@ -230,7 +256,9 @@ class FxEngine {
       this.lastTime = now;
 
       const ctx = this.ctx;
-      ctx.clearRect(0, 0, window.innerWidth, window.innerHeight);
+      const cw = this.viewW || window.innerWidth;
+      const ch = this.viewH || window.innerHeight;
+      ctx.clearRect(0, 0, cw, ch);
 
       for (let i = this.particles.length - 1; i >= 0; i--) {
         const p = this.particles[i];
@@ -259,7 +287,7 @@ class FxEngine {
       if (this.particles.length > 0) {
         this.rafId = requestAnimationFrame(tick);
       } else {
-        ctx.clearRect(0, 0, window.innerWidth, window.innerHeight);
+        ctx.clearRect(0, 0, cw, ch);
         this.rafId = null;
       }
     };

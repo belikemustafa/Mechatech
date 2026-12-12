@@ -225,10 +225,13 @@ export class TypingGame {
     });
 
     this.els.indentBtn.addEventListener('click', () => {
+      const wasFocused = document.activeElement === this.els.input;
       this.autoIndent = !this.autoIndent;
       this.els.indentBtn.classList.toggle('active', this.autoIndent);
       this.els.indentBtn.textContent = `Auto-Indent: ${this.autoIndent ? 'ON' : 'OFF'}`;
-      this.focusInput();
+      if (wasFocused || !this.isTouchDevice()) {
+        this.focusInput();
+      }
     });
 
     this.els.newBtn.addEventListener('click', () => this.loadNewSnippet(true));
@@ -264,6 +267,14 @@ export class TypingGame {
         }
       });
     });
+  }
+
+  isTouchDevice() {
+    return !!(
+      window.matchMedia?.('(pointer: coarse)').matches ||
+      'ontouchstart' in window ||
+      navigator.maxTouchPoints > 0
+    );
   }
 
   focusInput() {
@@ -330,6 +341,7 @@ export class TypingGame {
   }
 
   loadNewSnippet(resetSession = true) {
+    const wasFocused = document.activeElement === this.els.input;
     const pool = filterPool(
       TYPING_SNIPPETS,
       this.app.state.languages,
@@ -342,14 +354,19 @@ export class TypingGame {
       this.resetSessionCounters();
     }
     this.prepareSnippetDom();
-    this.focusInput();
+    if (!resetSession || wasFocused || !this.isTouchDevice()) {
+      this.focusInput();
+    }
   }
 
   resetCurrentSnippet() {
     if (!this.snippet) return this.loadNewSnippet(true);
+    const wasFocused = document.activeElement === this.els.input;
     this.resetSessionCounters();
     this.prepareSnippetDom();
-    this.focusInput();
+    if (wasFocused || !this.isTouchDevice()) {
+      this.focusInput();
+    }
   }
 
   getEffectiveLimitSec() {
@@ -551,6 +568,12 @@ export class TypingGame {
         stage.scrollTop = Math.max(0, y - stage.clientHeight / 2);
       } else if (top < 24) {
         stage.scrollTop = Math.max(0, y - 32);
+      }
+      const left = x - stage.scrollLeft;
+      if (left > stage.clientWidth - 28) {
+        stage.scrollLeft = Math.max(0, x - stage.clientWidth * 0.65);
+      } else if (left < 16) {
+        stage.scrollLeft = Math.max(0, x - 24);
       }
     }
   }

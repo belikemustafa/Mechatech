@@ -228,6 +228,7 @@ class MechaTechApp {
     this.displayedScore = this.state.score;
     this.scoreAnimRaf = null;
 
+    this.initKeyboardStability();
     fx.init();
     this.applyTheme();
     sound.setEnabled(this.state.soundEnabled);
@@ -510,10 +511,111 @@ class MechaTechApp {
     }
   }
 
+  initKeyboardStability() {
+    const root = document.documentElement;
+    let lockedWidth = window.innerWidth;
+    let savedScrollY = window.scrollY || 0;
+    let restoreTimer = null;
+    let focusActive = false;
+
+    const isInputEl = (el) =>
+      !!(
+        el &&
+        (el.tagName === 'INPUT' ||
+          el.tagName === 'TEXTAREA' ||
+          el.tagName === 'SELECT' ||
+          el.isContentEditable)
+      );
+
+    const lockViewportHeight = () => {
+      const vh = window.innerHeight * 0.01;
+      if (vh > 0) root.style.setProperty('--stable-vh', `${vh}px`);
+    };
+
+    lockViewportHeight();
+
+    window.addEventListener(
+      'resize',
+      () => {
+        const w = window.innerWidth;
+        if (Math.abs(w - lockedWidth) >= 2) {
+          lockedWidth = w;
+          lockViewportHeight();
+        } else if (!focusActive && !isInputEl(document.activeElement)) {
+          lockViewportHeight();
+        }
+      },
+      { passive: true }
+    );
+
+    window.addEventListener(
+      'orientationchange',
+      () => {
+        setTimeout(() => {
+          lockedWidth = window.innerWidth;
+          lockViewportHeight();
+        }, 220);
+      },
+      { passive: true }
+    );
+
+    document.addEventListener('focusin', (e) => {
+      if (!isInputEl(e.target)) return;
+      clearTimeout(restoreTimer);
+      if (!focusActive) {
+        savedScrollY = window.scrollY || window.pageYOffset || 0;
+      }
+      focusActive = true;
+      root.classList.add('kb-open');
+      if (e.target.classList?.contains('typing-hidden-input')) {
+        requestAnimationFrame(() => {
+          if (Math.abs((window.scrollY || 0) - savedScrollY) > 4) {
+            window.scrollTo(0, savedScrollY);
+          }
+        });
+      }
+    });
+
+    document.addEventListener('focusout', (e) => {
+      if (!isInputEl(e.target)) return;
+      clearTimeout(restoreTimer);
+      restoreTimer = setTimeout(() => {
+        if (isInputEl(document.activeElement)) return;
+        focusActive = false;
+        root.classList.remove('kb-open');
+        const maxScroll = Math.max(
+          0,
+          document.documentElement.scrollHeight - window.innerHeight
+        );
+        const targetY = Math.max(0, Math.min(savedScrollY, maxScroll));
+        if (
+          window.scrollX !== 0 ||
+          window.scrollY < 0 ||
+          window.scrollY > maxScroll ||
+          Math.abs((window.scrollY || 0) - targetY) > 2
+        ) {
+          window.scrollTo(0, targetY);
+        }
+      }, 120);
+    });
+
+    if (window.visualViewport) {
+      window.visualViewport.addEventListener(
+        'scroll',
+        () => {
+          if (window.scrollX !== 0) {
+            window.scrollTo(0, window.scrollY || 0);
+          }
+        },
+        { passive: true }
+      );
+    }
+  }
+
   toggleLangDrawer(open) {
     this.els.langDrawerBackdrop.classList.toggle('hidden', !open);
     if (open) {
-      this.els.langDrawerClose.focus();
+      this.els.langDrawerClose.focus({ preventScroll: true });
     }
   }
 
@@ -731,7 +833,12 @@ class MechaTechApp {
     });
     const activeTab = this.els.wsQuickSwitch.querySelector('.qs-tab.active');
     if (activeTab) {
-      activeTab.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
+      const nav = this.els.wsQuickSwitch;
+      const targetLeft = Math.max(
+        0,
+        activeTab.offsetLeft - (nav.clientWidth - activeTab.offsetWidth) / 2
+      );
+      nav.scrollTo({ left: targetLeft, behavior: 'smooth' });
     }
   }
 
@@ -827,7 +934,7 @@ class MechaTechApp {
     void this.els.hubView.offsetWidth;
     this.els.hubView.classList.add('view-enter');
     this.renderHubCards();
-    window.scrollTo({ top: 0, behavior: 'instant' });
+    window.scrollTo(0, 0);
   }
 
   openGame(gameId) {
@@ -853,7 +960,7 @@ class MechaTechApp {
 
     this.activeInstance = new meta.ctor(this);
     this.activeInstance.mount(this.els.wsStage);
-    window.scrollTo({ top: 0, behavior: 'instant' });
+    window.scrollTo(0, 0);
   }
 }
 
