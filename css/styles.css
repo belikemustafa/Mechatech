@@ -86,7 +86,7 @@ html {
   font-size: 16px;
   scroll-behavior: smooth;
   overscroll-behavior-y: none;
-  overflow-x: hidden;
+  overflow-x: clip;
   -webkit-text-size-adjust: 100%;
 }
 
@@ -104,8 +104,7 @@ body {
   font-family: 'Inter', system-ui, -apple-system, sans-serif;
   line-height: 1.5;
   touch-action: manipulation;
-  overscroll-behavior-y: none;
-  overflow-x: hidden;
+  overflow-x: clip;
   -webkit-font-smoothing: antialiased;
 }
 
@@ -2145,4 +2144,15 @@ body {
 @media (prefers-reduced-motion: reduce) {
   .orb-c, .theme-menu { animation: none !important; }
   body { transition: none !important; }
+}
+
+/* Mobile scroll fix: keep root viewport as sole vertical scroll container */
+html {
+  overflow-x: clip;
+  overscroll-behavior-y: none;
+}
+body {
+  overflow-x: clip;
+  overflow-y: visible;
+  overscroll-behavior-y: auto;
 }
