@@ -22,7 +22,8 @@ class FxEngine {
     this.themeRgb1 = '245, 158, 11';
     this.themeRgb2 = '56, 189, 248';
 
-    this.reducedMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches || false;
+    this.motionQuery = window.matchMedia?.('(prefers-reduced-motion: reduce)') || null;
+    this.reducedMotion = this.motionQuery?.matches || false;
     this.lastTime = 0;
     this.lastWidth = window.innerWidth;
     this.viewW = window.innerWidth;
@@ -44,6 +45,15 @@ class FxEngine {
       if (document.hidden) {
         this.stopBgLoop();
       } else {
+        this.startBgLoop();
+      }
+    });
+    this.motionQuery?.addEventListener?.('change', (ev) => {
+      this.reducedMotion = ev.matches;
+      if (this.reducedMotion) {
+        this.stopBgLoop();
+        if (this.bgCtx) this.bgCtx.clearRect(0, 0, this.viewW, this.viewH);
+      } else if (!document.hidden) {
         this.startBgLoop();
       }
     });

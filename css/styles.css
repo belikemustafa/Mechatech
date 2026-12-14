@@ -2142,17 +2142,49 @@ body {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .orb-c, .theme-menu { animation: none !important; }
+  .orb, .orb-a, .orb-b, .orb-c, .theme-menu { animation: none !important; }
   body { transition: none !important; }
+  *, *::before, *::after {
+    animation-iteration-count: 1 !important;
+    scroll-behavior: auto !important;
+  }
 }
 
 /* Mobile scroll fix: keep root viewport as sole vertical scroll container */
 html {
   overflow-x: clip;
   overscroll-behavior-y: none;
+  scroll-padding-top: 76px;
 }
 body {
   overflow-x: clip;
   overflow-y: visible;
   overscroll-behavior-y: auto;
+}
+
+.skip-link {
+  position: fixed;
+  top: -100px;
+  left: 1rem;
+  z-index: 9999;
+  padding: 0.6rem 1rem;
+  border-radius: 10px;
+  background: var(--accent, #f59e0b);
+  color: var(--accent-ink, #120d02);
+  font-weight: 700;
+  font-size: 0.875rem;
+  text-decoration: none;
+  transition: top 0.15s ease;
+}
+.skip-link:focus {
+  top: max(0.75rem, env(safe-area-inset-top, 0px));
+}
+
+@media (hover: none), (pointer: coarse) {
+  .game-card:hover::after {
+    transform: translate3d(-110%, 0, 0);
+  }
+  .game-card:hover {
+    transform: none;
+  }
 }
