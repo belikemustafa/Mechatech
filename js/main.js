@@ -263,22 +263,34 @@ class MechaTechApp {
     };
     try {
       const raw = JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null');
-      if (!raw) return fallback;
+      if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return fallback;
       const validIds = new Set(LANGUAGES.map((l) => l.id));
       const langs = Array.isArray(raw.languages)
         ? raw.languages.filter((id) => validIds.has(id))
         : [];
+      const rawBestWpm = raw.bestWpm && typeof raw.bestWpm === 'object' ? raw.bestWpm : {};
+      const bestWpm = {};
+      for (const k of Object.keys(fallback.bestWpm)) {
+        const val = Object.prototype.hasOwnProperty.call(rawBestWpm, k) ? rawBestWpm[k] : fallback.bestWpm[k];
+        bestWpm[k] = Math.max(0, Math.floor(Number(val) || 0));
+      }
+      const rawBests = raw.bests && typeof raw.bests === 'object' ? raw.bests : {};
+      const bests = {};
+      for (const k of Object.keys(fallback.bests)) {
+        const val = Object.prototype.hasOwnProperty.call(rawBests, k) ? rawBests[k] : fallback.bests[k];
+        bests[k] = Math.max(0, Math.floor(Number(val) || 0));
+      }
       return {
         languages: new Set(langs.length > 0 ? langs : LANGUAGES.map((l) => l.id)),
         difficulty: ['easy', 'medium', 'hard'].includes(raw.difficulty) ? raw.difficulty : 'medium',
         timerEnabled: raw.timerEnabled !== false,
-        timerCustomSec: Number(raw.timerCustomSec) || 0,
-        score: Number(raw.score) || 0,
-        streak: Number(raw.streak) || 0,
-        bestWpm: { ...fallback.bestWpm, ...(raw.bestWpm || {}) },
-        bests: { ...fallback.bests, ...(raw.bests || {}) },
+        timerCustomSec: Math.max(0, Math.floor(Number(raw.timerCustomSec) || 0)),
+        score: Math.max(0, Math.floor(Number(raw.score) || 0)),
+        streak: Math.max(0, Math.floor(Number(raw.streak) || 0)),
+        bestWpm,
+        bests,
         soundEnabled: raw.soundEnabled !== false,
-        theme: THEME_MAP[raw.theme] ? raw.theme : 'default-dark',
+        theme: typeof raw.theme === 'string' && Object.prototype.hasOwnProperty.call(THEME_MAP, raw.theme) ? raw.theme : 'default-dark',
       };
     } catch {
       return fallback;
@@ -446,7 +458,9 @@ class MechaTechApp {
   }
 
   applyTheme() {
-    const theme = THEME_MAP[this.state.theme] || THEMES[0];
+    const theme = Object.prototype.hasOwnProperty.call(THEME_MAP, this.state.theme)
+      ? THEME_MAP[this.state.theme]
+      : THEMES[0];
     const root = document.documentElement;
     root.setAttribute('data-theme-id', theme.id);
     for (const [prop, val] of Object.entries(theme.vars)) {
@@ -479,7 +493,9 @@ class MechaTechApp {
         this.els.themeMenu.classList.add('hidden');
         this.els.themeTrigger.setAttribute('aria-expanded', 'false');
         sound.keyClick(110);
-        const t = THEME_MAP[this.state.theme];
+        const t = Object.prototype.hasOwnProperty.call(THEME_MAP, this.state.theme)
+          ? THEME_MAP[this.state.theme]
+          : null;
         if (t) this.showToast(`Theme: ${t.name}`);
       });
     });
@@ -798,8 +814,9 @@ class MechaTechApp {
 
     this.els.hubGrid.innerHTML = filtered
       .map((g, idx) => {
-        const bestVal =
-          g.id === 'typing' ? this.state.bestWpm[diff] || 0 : this.state.bests[g.id] || 0;
+        const bestVal = Number(
+          g.id === 'typing' ? this.state.bestWpm[diff] : this.state.bests[g.id]
+        ) || 0;
         return `
           <button class="game-card card-stagger ${g.id === 'typing' ? 'featured' : ''}" style="--stagger:${idx}" type="button" data-game="${g.id}">
             <div class="game-card-top">

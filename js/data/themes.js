@@ -424,4 +424,4 @@ export const THEMES = [
   },
 ];
 
-export const THEME_MAP = Object.fromEntries(THEMES.map((t) => [t.id, t]));
+export const THEME_MAP = Object.assign(Object.create(null), Object.fromEntries(THEMES.map((t) => [t.id, t])));
